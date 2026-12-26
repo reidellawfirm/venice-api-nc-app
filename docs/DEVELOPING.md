@@ -44,6 +44,37 @@ The templates load `js/venice_api_nc_app-adminSettings.mjs` and
 `js/venice_api_nc_app-personalSettings.mjs`. Commit the built `js/` files (the store
 ships them), but not `js/*.map`.
 
+## Tests
+
+The app's unit tests live under `tests/unit` (PHPUnit 11, installed through
+`vendor-bin/phpunit`). From the app root:
+
+```bash
+composer install --no-scripts            # brings in nextcloud/ocp for the OCP stubs
+composer bin phpunit install             # PHPUnit into vendor-bin/phpunit/vendor
+vendor/bin/phpunit --configuration tests/phpunit.xml --no-coverage
+```
+
+`tests/bootstrap.php` has two modes:
+
+- **Inside a Nextcloud server checkout** (`../../../lib/base.php` exists): it uses the real
+  server bootstrap and loads the app, so the `#[Group('DB')]` tests run against a database.
+- **Standalone** (no server tree): it autoloads `OCA\VeniceApi\` from `lib/` and the OCP
+  interfaces from `vendor/nextcloud/ocp`, stubs the Nextcloud `Test\TestCase` /
+  `Test\Util\User\Dummy` helpers and **skips** the `#[Group('DB')]` classes (which need the
+  server container and a database). The pure unit tests still run.
+
+There are also dependency-free harness scripts that need nothing beyond the PHP CLI:
+
+```bash
+php tests/verify-venice-helpers.php    # locked-param parsing, error envelope, subtitles
+php tests/verify-stream-parser.php     # real Venice SSE fixtures (identity + brotli outage)
+php tests/verify-reasoning-effort.php  # per-model reasoning effort validation
+php tests/verify-image-extras.php      # inpaint modality + new image endpoints
+```
+
+Current standalone result: 189 tests, 493 assertions, 0 failures, 59 skipped (the DB group).
+
 ## Validation before release
 
 - `php -l` on every PHP file
