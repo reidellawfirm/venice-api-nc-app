@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenAi\Tests\Unit\Service;
+namespace OCA\VeniceApi\Tests\Unit\Service;
 
-use OCA\OpenAi\Service\ContentChunkParserService;
-use OCA\OpenAi\Service\StreamingService;
+use OCA\VeniceApi\Service\ContentChunkParserService;
+use OCA\VeniceApi\Service\StreamingService;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

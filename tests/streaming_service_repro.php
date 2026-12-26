@@ -7,8 +7,8 @@
 
 declare(strict_types=1);
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\StreamingService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\StreamingService;
 use OCP\IAppConfig;
 use OCP\Server;
 

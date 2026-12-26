@@ -5,11 +5,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Controller;
+namespace OCA\VeniceApi\Controller;
 
 use Exception;
-use OCA\OpenAi\AuditLog\Operation;
-use OCA\OpenAi\Service\QuotaRuleService;
+use OCA\VeniceApi\AuditLog\Operation;
+use OCA\VeniceApi\Service\QuotaRuleService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;

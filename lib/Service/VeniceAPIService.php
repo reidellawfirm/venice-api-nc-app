@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
 use DateTime;
 use Exception;
@@ -15,8 +15,8 @@ use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\Psr7\CachingStream;
 use GuzzleHttp\Psr7\Utils as Psr7Utils;
 use GuzzleHttp\Utils;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
@@ -41,7 +41,7 @@ use function json_encode;
 /**
  * Service to make requests to OpenAI/LocalAI REST API
  */
-class OpenAiAPIService {
+class VeniceAPIService {
 	private IClient $client;
 
 	public function __construct(
@@ -50,10 +50,10 @@ class OpenAiAPIService {
 		private IAppConfig $appConfig,
 		private ICacheFactory $cacheFactory,
 		private QuotaUsageMapper $quotaUsageMapper,
-		private OpenAiSettingsService $openAiSettingsService,
+		private VeniceSettingsService $openAiSettingsService,
 		private StreamingService $streamingService,
 		private ContentChunkParserService $contentChunkParserService,
-		private OpenAiFileService $openAiFileService,
+		private VeniceFileService $openAiFileService,
 		private INotificationManager $notificationManager,
 		private QuotaRuleService $quotaRuleService,
 		private ServicesService $servicesService,
@@ -1010,7 +1010,7 @@ class OpenAiAPIService {
 				$audioDuration = 0;
 			}
 
-			// Audio durations higher than this can cause errors in the database: https://github.com/nextcloud/integration_openai/issues/394
+			// Audio durations higher than this can cause errors in the database: https://github.com/nextcloud/venice_api_nc_app/issues/394
 			if ($audioDuration > 2147483647) {
 				$this->logger->warning('Audio duration is greater than 2147483647 seconds: ' . $audioDuration);
 				$audioDuration = 2147483647;
@@ -1138,7 +1138,7 @@ class OpenAiAPIService {
 			$apiResponse = $this->requestLocalAiImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
 		} else {
 			// Default to OpenAI
-			$apiResponse = $this->requestOpenAiImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
+			$apiResponse = $this->requestVeniceImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
 		}
 
 		if (!isset($apiResponse['data']) || !is_array($apiResponse['data'])) {
@@ -1160,7 +1160,7 @@ class OpenAiAPIService {
 	 * @return array
 	 * @throws Exception
 	 */
-	private function requestOpenAiImageEdit(
+	private function requestVeniceImageEdit(
 		?string $userId,
 		ServiceConfig $service,
 		string $prompt,
@@ -1748,7 +1748,7 @@ class OpenAiAPIService {
 				if (is_string($choice['message']['content'])) {
 					$completions['messages'][] = $choice['message']['content'];
 				} elseif (is_array($choice['message']['content'])) {
-					// Handles more complex mistral message content (TODO: missing reasoning for now look at https://github.com/nextcloud/integration_openai/pull/409#discussion_r3638108824)
+					// Handles more complex mistral message content (TODO: missing reasoning for now look at https://github.com/nextcloud/venice_api_nc_app/pull/409#discussion_r3638108824)
 					$completions['messages'][] = $this->contentChunkParserService->contentChunksToText($choice['message']['content']);
 				}
 			}

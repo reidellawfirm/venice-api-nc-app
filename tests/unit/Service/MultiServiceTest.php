@@ -10,25 +10,25 @@
  * actual openAI/LocalAI api calls, but rather mocks them.
  */
 
-namespace OCA\OpenAi\Tests\Unit\Service;
+namespace OCA\VeniceApi\Tests\Unit\Service;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Db\QuotaUsageMapper;
-use OCA\OpenAi\Service\AudioTranscodingService;
-use OCA\OpenAi\Service\ContentChunkParserService;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\OpenAiFileService;
-use OCA\OpenAi\Service\OpenAiSettingsService;
-use OCA\OpenAi\Service\QuotaRuleService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
-use OCA\OpenAi\Service\StreamingService;
-use OCA\OpenAi\Service\WatermarkingService;
-use OCA\OpenAi\TaskProcessing\AudioToTextProvider;
-use OCA\OpenAi\TaskProcessing\ImageToImageProvider;
-use OCA\OpenAi\TaskProcessing\ProviderFactory;
-use OCA\OpenAi\TaskProcessing\TextToImageProvider;
-use OCA\OpenAi\TaskProcessing\TextToSpeechProvider;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\Service\AudioTranscodingService;
+use OCA\VeniceApi\Service\ContentChunkParserService;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\VeniceFileService;
+use OCA\VeniceApi\Service\VeniceSettingsService;
+use OCA\VeniceApi\Service\QuotaRuleService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
+use OCA\VeniceApi\Service\StreamingService;
+use OCA\VeniceApi\Service\WatermarkingService;
+use OCA\VeniceApi\TaskProcessing\AudioToTextProvider;
+use OCA\VeniceApi\TaskProcessing\ImageToImageProvider;
+use OCA\VeniceApi\TaskProcessing\ProviderFactory;
+use OCA\VeniceApi\TaskProcessing\TextToImageProvider;
+use OCA\VeniceApi\TaskProcessing\TextToSpeechProvider;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -41,7 +41,7 @@ use Test\Util\User\Dummy;
 
 #[Group('DB')]
 class MultiServiceTest extends TestCase {
-	public const APP_NAME = 'integration_openai';
+	public const APP_NAME = 'venice_api_nc_app';
 	public const TEST_USER1 = 'testuser';
 	public const SPEECH_BASE = 'https://speech-generator.ai/v1';
 	public const APIKEY_SPEECH = 'This is a speech PHPUnit test API key';
@@ -57,7 +57,7 @@ class MultiServiceTest extends TestCase {
 	public const TRANSCRIPTION_MODEL = 'my-whisper-model';
 	public const TEXT_MODEL = 'my/text-model';
 
-	private OpenAiAPIService $openAiApiService;
+	private VeniceAPIService $openAiApiService;
 	private ServicesService $servicesService;
 	/**
 	 * @var MockObject|IClient
@@ -108,22 +108,22 @@ class MultiServiceTest extends TestCase {
 	private function createApiService(
 		AudioTranscodingService $audioTranscodingService,
 		?\Psr\Log\LoggerInterface $logger = null,
-	): OpenAiAPIService {
+	): VeniceAPIService {
 		$l10n = $this->createMock(\OCP\IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []) => vsprintf($text, $parameters));
-		return new OpenAiAPIService(
+		return new VeniceAPIService(
 			$logger ?? \OCP\Server::get(\Psr\Log\LoggerInterface::class),
 			$l10n,
 			\OCP\Server::get(IAppConfig::class),
 			\OCP\Server::get(ICacheFactory::class),
 			\OCP\Server::get(QuotaUsageMapper::class),
-			\OCP\Server::get(OpenAiSettingsService::class),
+			\OCP\Server::get(VeniceSettingsService::class),
 			new StreamingService(
 				$this->createMock(\OCP\IL10N::class),
 				new ContentChunkParserService(),
 			),
 			new ContentChunkParserService(),
-			new OpenAiFileService(
+			new VeniceFileService(
 				$this->createMock(\OCP\IL10N::class),
 				$this->createMock(\OCP\Files\IRootFolder::class),
 				$this->createMock(\OCP\TaskProcessing\IManager::class),
@@ -605,7 +605,7 @@ class MultiServiceTest extends TestCase {
 		$this->iClient->expects($this->once())->method('post')->with($this->anything(), $this->callback(function (array $options): bool {
 			$upload = $options['multipart'][1]['contents'];
 			$this->assertSame('audio', $upload->getContents());
-			$this->assertTrue(OpenAiAPIService::rewindUploadStreams(['file' => $options['multipart'][1]]));
+			$this->assertTrue(VeniceAPIService::rewindUploadStreams(['file' => $options['multipart'][1]]));
 			$this->assertSame('audio', $upload->getContents());
 			return true;
 		}))->willReturn($iResponse);
@@ -715,13 +715,13 @@ class MultiServiceTest extends TestCase {
 		$seekable = \GuzzleHttp\Psr7\Utils::streamFor('audio');
 		$seekable->getContents();
 
-		$this->assertTrue(OpenAiAPIService::rewindUploadStreams([
+		$this->assertTrue(VeniceAPIService::rewindUploadStreams([
 			'model' => 'whisper-1',
 			'file' => ['name' => 'file', 'contents' => $seekable, 'filename' => 'file.mp3'],
 		]));
 		$this->assertSame(0, $seekable->tell());
 
-		$this->assertFalse(OpenAiAPIService::rewindUploadStreams([
+		$this->assertFalse(VeniceAPIService::rewindUploadStreams([
 			'file' => ['name' => 'file', 'contents' => new \GuzzleHttp\Psr7\NoSeekStream(\GuzzleHttp\Psr7\Utils::streamFor('audio'))],
 		]));
 	}

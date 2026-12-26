@@ -4,25 +4,25 @@
 -->
 <template>
 	<div class="rule-form">
-		<b>{{ t('integration_openai', 'Rule {number}', { number: ruleData.id }) }}</b>
+		<b>{{ t('venice_api_nc_app', 'Rule {number}', { number: ruleData.id }) }}</b>
 		<div
 			class="controls-row">
 			<NcSelect
 				:model-value="service"
 				:options="serviceOptions"
-				:input-label="t('integration_openai', 'Service')"
+				:input-label="t('venice_api_nc_app', 'Service')"
 				@update:model-value="update('service_id', $event?.id)" />
 			<MultiselectWho
 				class="user-selector"
 				:value="ruleData.entities"
-				:placeholder="t('integration_openai', 'Who this rule applies to?')"
-				:aria-label-combobox="t('integration_openai', 'Who this rule applies to?')"
-				:input-label="t('integration_openai', 'Select users/groups')"
+				:placeholder="t('venice_api_nc_app', 'Who this rule applies to?')"
+				:aria-label-combobox="t('venice_api_nc_app', 'Who this rule applies to?')"
+				:input-label="t('venice_api_nc_app', 'Select users/groups')"
 				@update:model-value="update('entities', $event)" />
 			<NcSelect
 				:model-value="category"
 				:options="quotaInfo.map((q) => q.type)"
-				:input-label="t('integration_openai', 'Category')"
+				:input-label="t('venice_api_nc_app', 'Category')"
 				@update:model-value="updateType($event)" />
 		</div>
 		<div class="controls-row">
@@ -31,7 +31,7 @@
 				:model-value="ruleData.amount"
 				class="input"
 				type="number"
-				:label="ruleData.pool ? t('integration_openai', 'Shared quota') : t('integration_openai', 'Quota per user')"
+				:label="ruleData.pool ? t('venice_api_nc_app', 'Shared quota') : t('venice_api_nc_app', 'Quota per user')"
 				@update:model-value="update('amount', $event)" />
 			<span class="text-cell">
 				{{ unit }}
@@ -41,24 +41,24 @@
 				:model-value="ruleData.priority"
 				class="input"
 				type="number"
-				:label="t('integration_openai', 'Rule Priority')"
+				:label="t('venice_api_nc_app', 'Rule Priority')"
 				@update:model-value="update('priority', $event)" />
 			<NcFormBoxSwitch
 				:model-value="ruleData.pool"
 				@update:model-value="update('pool', $event)">
-				{{ t('integration_openai', 'Use shared quota') }}
+				{{ t('venice_api_nc_app', 'Use shared quota') }}
 			</NcFormBoxSwitch>
 			<NcButton v-if="needSaving"
 				:disabled="saving"
 				variant="success"
 				@click="save">
-				{{ t('integration_openai', 'Save') }}
+				{{ t('venice_api_nc_app', 'Save') }}
 			</NcButton>
 			<NcButton @click="$emit('delete')">
 				<template #icon>
 					<DeleteOutlineIcon :size="20" />
 				</template>
-				{{ t('integration_openai', 'Delete') }}
+				{{ t('venice_api_nc_app', 'Delete') }}
 			</NcButton>
 		</div>
 	</div>
@@ -155,17 +155,17 @@ export default {
 		},
 		save() {
 			this.saving = true
-			return axios.put(generateUrl('/apps/integration_openai/quota/rule'), {
+			return axios.put(generateUrl('/apps/venice_api_nc_app/quota/rule'), {
 				rule: this.ruleData,
 				id: this.ruleData.id,
 			}).then((response) => {
 				this.needSaving = false
 				const data = response.data ?? {}
 				this.$emit('update:ruleData', data)
-				showSuccess(t('integration_openai', 'Quota rule saved'))
+				showSuccess(t('venice_api_nc_app', 'Quota rule saved'))
 			}).catch((error) => {
 				showError(
-					t('integration_openai', 'Failed to add quota rule')
+					t('venice_api_nc_app', 'Failed to add quota rule')
 						+ ': ' + error.response?.data?.error,
 					{ timeout: 10000 },
 				)

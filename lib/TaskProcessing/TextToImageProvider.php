@@ -7,13 +7,13 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\TaskProcessing;
+namespace OCA\VeniceApi\TaskProcessing;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\FileFormatDetector;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\WatermarkingService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\FileFormatDetector;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\WatermarkingService;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
 use OCP\TaskProcessing\EShapeType;
@@ -29,7 +29,7 @@ class TextToImageProvider implements ISynchronousWatermarkingProvider {
 	use ProviderIdentity;
 
 	public function __construct(
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private IL10N $l,
 		private LoggerInterface $logger,
 		private IClientService $clientService,

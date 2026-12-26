@@ -57,11 +57,11 @@ export default {
 	computed: {
 		placeholder() {
 			return this.options.length === 0
-				? t('integration_openai', 'Type a model name')
-				: t('integration_openai', 'Select or type a model name')
+				? t('venice_api_nc_app', 'Type a model name')
+				: t('venice_api_nc_app', 'Select or type a model name')
 		},
 		hint() {
-			return t('integration_openai', 'Each selected model is exposed as a provider. Models that the service does not list can be typed in.')
+			return t('venice_api_nc_app', 'Each selected model is exposed as a provider. Models that the service does not list can be typed in.')
 		},
 	},
 }

@@ -30,7 +30,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Server;
 
-const APP_ID = 'integration_openai';
+const APP_ID = 'venice_api_nc_app';
 
 function fail(string $message): never {
 	fwrite(STDERR, 'FAIL: ' . $message . PHP_EOL);
@@ -71,7 +71,7 @@ switch ($command) {
 		if (version_compare($installedVersion, '6.0.0', '<')) {
 			// Single service configuration, with an image generation override
 			// that becomes a service of its own
-			Server::get(\OCA\OpenAi\Service\OpenAiSettingsService::class)->setAdminConfig([
+			Server::get(\OCA\VeniceApi\Service\VeniceSettingsService::class)->setAdminConfig([
 				'url' => 'https://llm.example.com/v1',
 				'service_name' => 'Main service',
 				'api_key' => 'main-secret',
@@ -82,7 +82,7 @@ switch ($command) {
 				'image_api_key' => 'image-secret',
 			]);
 		} else {
-			$servicesService = Server::get(\OCA\OpenAi\Service\ServicesService::class);
+			$servicesService = Server::get(\OCA\VeniceApi\Service\ServicesService::class);
 			$servicesService->addService([
 				'name' => 'Main service',
 				'url' => 'https://llm.example.com/v1',
@@ -101,7 +101,7 @@ switch ($command) {
 	case 'upgrade':
 		$newAppDir = $argv[3] ?? fail('missing <new app dir>');
 		check(
-			class_exists(\OCA\OpenAi\AppInfo\Application::class, false),
+			class_exists(\OCA\VeniceApi\AppInfo\Application::class, false),
 			'the Application class of the old release is loaded before the upgrade',
 		);
 
@@ -120,7 +120,7 @@ switch ($command) {
 		check($installedVersion === $expectedVersion, 'installed version is ' . $expectedVersion . ' (got ' . $installedVersion . ')');
 		check($appManager->isEnabledForAnyone(APP_ID), 'app is still enabled');
 
-		$services = Server::get(\OCA\OpenAi\Service\ServicesService::class)->getServices();
+		$services = Server::get(\OCA\VeniceApi\Service\ServicesService::class)->getServices();
 		check(count($services) === 2, 'two services are configured (got ' . count($services) . ')');
 
 		$main = $services[0];

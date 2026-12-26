@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Tests\Unit\AuditLog;
+namespace OCA\VeniceApi\Tests\Unit\AuditLog;
 
-use OCA\OpenAi\AuditLog\Operation;
+use OCA\VeniceApi\AuditLog\Operation;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +23,7 @@ class OperationTest extends TestCase {
 	public function testOperationIdsMatchTheServerFormat(): void {
 		foreach (Operation::cases() as $operation) {
 			$this->assertMatchesRegularExpression('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $operation->value);
-			$this->assertStringStartsWith('integration_openai.', $operation->value);
+			$this->assertStringStartsWith('venice_api_nc_app.', $operation->value);
 		}
 	}
 

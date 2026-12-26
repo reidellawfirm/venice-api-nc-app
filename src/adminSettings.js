@@ -8,4 +8,4 @@ import AdminSettings from './components/AdminSettings.vue'
 
 const app = createApp(AdminSettings)
 app.mixin({ methods: { t, n } })
-app.mount('#openai_prefs')
+app.mount('#venice_prefs')

@@ -7,14 +7,14 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\TaskProcessing;
+namespace OCA\VeniceApi\TaskProcessing;
 
-use OCA\OpenAi\Service\ChunkService;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
-use OCA\OpenAi\Service\TranslateService;
-use OCA\OpenAi\Service\WatermarkingService;
+use OCA\VeniceApi\Service\ChunkService;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
+use OCA\VeniceApi\Service\TranslateService;
+use OCA\VeniceApi\Service\WatermarkingService;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
 use OCP\IUserManager;
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 class ProviderFactory {
 	public function __construct(
 		private ServicesService $servicesService,
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private ChunkService $chunkService,
 		private TranslateService $translateService,
 		private WatermarkingService $watermarkingService,

@@ -5,15 +5,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
 use Exception;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\AuditLog\Operation;
-use OCA\OpenAi\Db\EntityType;
-use OCA\OpenAi\Db\QuotaRuleMapper;
-use OCA\OpenAi\Db\QuotaUsageMapper;
-use OCA\OpenAi\Db\QuotaUserMapper;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\AuditLog\Operation;
+use OCA\VeniceApi\Db\EntityType;
+use OCA\VeniceApi\Db\QuotaRuleMapper;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\Db\QuotaUserMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\EventDispatcher\IEventDispatcher;

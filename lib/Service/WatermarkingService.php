@@ -5,19 +5,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
-use OCA\OpenAi\Vendor\getid3_lib;
-use OCA\OpenAi\Vendor\getid3_writetags;
-use OCA\OpenAi\Vendor\lsolesen\pel\PelEntryUndefined;
-use OCA\OpenAi\Vendor\lsolesen\pel\PelExif;
-use OCA\OpenAi\Vendor\lsolesen\pel\PelIfd;
-use OCA\OpenAi\Vendor\lsolesen\pel\PelJpeg;
-use OCA\OpenAi\Vendor\lsolesen\pel\PelTag;
-use OCA\OpenAi\Vendor\lsolesen\pel\PelTiff;
+use OCA\VeniceApi\Vendor\getid3_lib;
+use OCA\VeniceApi\Vendor\getid3_writetags;
+use OCA\VeniceApi\Vendor\lsolesen\pel\PelEntryUndefined;
+use OCA\VeniceApi\Vendor\lsolesen\pel\PelExif;
+use OCA\VeniceApi\Vendor\lsolesen\pel\PelIfd;
+use OCA\VeniceApi\Vendor\lsolesen\pel\PelJpeg;
+use OCA\VeniceApi\Vendor\lsolesen\pel\PelTag;
+use OCA\VeniceApi\Vendor\lsolesen\pel\PelTiff;
 use OCP\ITempManager;
 use Psr\Log\LoggerInterface;
-use const OCA\OpenAi\Vendor\GETID3_INCLUDEPATH;
+use const OCA\VeniceApi\Vendor\GETID3_INCLUDEPATH;
 
 class WatermarkingService {
 	public const COMMENT = 'Generated with Artificial Intelligence';
@@ -103,7 +103,7 @@ class WatermarkingService {
 			$tempFile = $this->tempManager->getTemporaryFile('.mp3');
 			file_put_contents($tempFile, $audio);
 
-			$getID3 = new \OCA\OpenAi\Vendor\getID3;
+			$getID3 = new \OCA\VeniceApi\Vendor\getID3;
 			$getID3->setOption(['encoding' => 'UTF-8']);
 			/**
 			 * @psalm-suppress UndefinedConstant

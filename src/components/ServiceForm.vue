@@ -17,7 +17,7 @@
 			<span class="service__summary">
 				{{ summary }}
 			</span>
-			<NcButton variant="tertiary" :aria-label="t('integration_openai', 'Remove this service')" @click="$emit('delete')">
+			<NcButton variant="tertiary" :aria-label="t('venice_api_nc_app', 'Remove this service')" @click="$emit('delete')">
 				<template #icon>
 					<DeleteOutlineIcon :size="20" />
 				</template>
@@ -31,8 +31,8 @@
 					:id="'openai-url-' + service.id"
 					:model-value="service.url"
 					class="input"
-					:label="t('integration_openai', 'Service URL')"
-					:placeholder="t('integration_openai', 'Example: {example}', { example: 'http://localhost:8080/v1' })"
+					:label="t('venice_api_nc_app', 'Service URL')"
+					:placeholder="t('venice_api_nc_app', 'Example: {example}', { example: 'http://localhost:8080/v1' })"
 					:show-trailing-button="!!service.url"
 					@update:model-value="onSensitiveInput({ url: $event })"
 					@trailing-button-click="onSensitiveInput({ url: '' })">
@@ -41,14 +41,14 @@
 					</template>
 				</NcTextField>
 				<NcButton variant="tertiary"
-					:title="t('integration_openai', 'Leave empty to use {openaiApiUrl}', { openaiApiUrl: 'https://api.openai.com/v1' })">
+					:title="t('venice_api_nc_app', 'Leave empty to use {openaiApiUrl}', { openaiApiUrl: 'https://api.openai.com/v1' })">
 					<template #icon>
 						<HelpCircleOutlineIcon />
 					</template>
 				</NcButton>
 			</div>
 			<NcNoteCard type="info">
-				{{ t('integration_openai', 'With the current configuration, the target URL used to get the models is:') }}
+				{{ t('venice_api_nc_app', 'With the current configuration, the target URL used to get the models is:') }}
 				<br>
 				<strong>{{ service.model_endpoint_url }}</strong>
 			</NcNoteCard>
@@ -57,13 +57,13 @@
 					:id="'openai-service-name-' + service.id"
 					:model-value="service.name"
 					class="input"
-					:label="t('integration_openai', 'Service name (optional)')"
-					:placeholder="t('integration_openai', 'Example: LocalAI of university ABC')"
+					:label="t('venice_api_nc_app', 'Service name (optional)')"
+					:placeholder="t('venice_api_nc_app', 'Example: LocalAI of university ABC')"
 					:show-trailing-button="!!service.name"
 					@update:model-value="onInput({ name: $event })"
 					@trailing-button-click="onInput({ name: '' })" />
 				<NcButton variant="tertiary"
-					:title="t('integration_openai', 'This name is part of the provider names in the AI admin settings')">
+					:title="t('venice_api_nc_app', 'This name is part of the provider names in the AI admin settings')">
 					<template #icon>
 						<HelpCircleOutlineIcon />
 					</template>
@@ -75,14 +75,14 @@
 					:model-value="String(service.request_timeout)"
 					class="input"
 					type="number"
-					:label="t('integration_openai', 'Request timeout (seconds)')"
+					:label="t('venice_api_nc_app', 'Request timeout (seconds)')"
 					@update:model-value="onInput({ request_timeout: parseInt($event) || 1 })" />
 			</div>
 
 			<!-- Authentication -->
-			<h4>{{ t('integration_openai', 'Authentication') }}</h4>
+			<h4>{{ t('venice_api_nc_app', 'Authentication') }}</h4>
 			<div v-show="service.url !== ''" class="line column">
-				<label>{{ t('integration_openai', 'Authentication method') }}</label>
+				<label>{{ t('venice_api_nc_app', 'Authentication method') }}</label>
 				<div class="radios">
 					<NcCheckboxRadioSwitch
 						:button-variant="true"
@@ -91,7 +91,7 @@
 						button-variant-grouped="horizontal"
 						:name="'auth_method_' + service.id"
 						@update:model-value="onInput({ use_basic_auth: false })">
-						{{ t('integration_openai', 'API key') }}
+						{{ t('venice_api_nc_app', 'API key') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						:button-variant="true"
@@ -100,7 +100,7 @@
 						button-variant-grouped="horizontal"
 						:name="'auth_method_' + service.id"
 						@update:model-value="onInput({ use_basic_auth: true })">
-						{{ t('integration_openai', 'Basic Authentication') }}
+						{{ t('venice_api_nc_app', 'Basic Authentication') }}
 					</NcCheckboxRadioSwitch>
 				</div>
 			</div>
@@ -111,7 +111,7 @@
 					class="input"
 					type="password"
 					:readonly="readonly"
-					:label="t('integration_openai', 'API key (mandatory with OpenAI)')"
+					:label="t('venice_api_nc_app', 'API key (mandatory with OpenAI)')"
 					:show-trailing-button="!!service.api_key"
 					@update:model-value="onSensitiveInput({ api_key: $event })"
 					@trailing-button-click="onSensitiveInput({ api_key: '' })"
@@ -128,7 +128,7 @@
 						:model-value="service.basic_user"
 						class="input"
 						:readonly="readonly"
-						:label="t('integration_openai', 'Basic Auth user')"
+						:label="t('venice_api_nc_app', 'Basic Auth user')"
 						@update:model-value="onSensitiveInput({ basic_user: $event })"
 						@focus="readonly = false">
 						<template #icon>
@@ -143,7 +143,7 @@
 						class="input"
 						type="password"
 						:readonly="readonly"
-						:label="t('integration_openai', 'Basic Auth password')"
+						:label="t('venice_api_nc_app', 'Basic Auth password')"
 						@update:model-value="onSensitiveInput({ basic_password: $event })"
 						@focus="readonly = false">
 						<template #icon>
@@ -154,9 +154,9 @@
 			</div>
 
 			<!-- Models per modality -->
-			<h4>{{ t('integration_openai', 'Exposed models') }}</h4>
+			<h4>{{ t('venice_api_nc_app', 'Exposed models') }}</h4>
 			<NcNoteCard type="info">
-				{{ t('integration_openai', 'Every model you select here is registered as a provider for each task type of its modality. The provider is named after the model, so users and the AI admin settings can tell them apart.') }}
+				{{ t('venice_api_nc_app', 'Every model you select here is registered as a provider for each task type of its modality. The provider is named after the model, so users and the AI admin settings can tell them apart.') }}
 			</NcNoteCard>
 			<div class="line">
 				<NcButton :disabled="loadingModels" @click="loadModels">
@@ -164,14 +164,14 @@
 						<NcLoadingIcon v-if="loadingModels" :size="20" />
 						<RefreshIcon v-else :size="20" />
 					</template>
-					{{ t('integration_openai', 'Refresh model list') }}
+					{{ t('venice_api_nc_app', 'Refresh model list') }}
 				</NcButton>
 				<NcButton :disabled="detecting" @click="autoDetectModalities">
 					<template #icon>
 						<NcLoadingIcon v-if="detecting" :size="20" />
 						<AutoFixIcon v-else :size="20" />
 					</template>
-					{{ t('integration_openai', 'Detect supported modalities') }}
+					{{ t('venice_api_nc_app', 'Detect supported modalities') }}
 				</NcButton>
 			</div>
 
@@ -193,7 +193,7 @@
 					<!-- Text options -->
 					<template v-if="modality.key === 'text'">
 						<div class="line column">
-							<label>{{ t('integration_openai', 'Text completion endpoint') }}</label>
+							<label>{{ t('venice_api_nc_app', 'Text completion endpoint') }}</label>
 							<div class="radios">
 								<NcCheckboxRadioSwitch
 									:button-variant="true"
@@ -203,7 +203,7 @@
 									:name="'endpoint_' + service.id"
 									:disabled="service.is_using_openai"
 									@update:model-value="onInput({ chat_endpoint_enabled: false })">
-									{{ t('integration_openai', 'Completions') }}
+									{{ t('venice_api_nc_app', 'Completions') }}
 								</NcCheckboxRadioSwitch>
 								<NcCheckboxRadioSwitch
 									:button-variant="true"
@@ -213,7 +213,7 @@
 									:name="'endpoint_' + service.id"
 									:disabled="service.is_using_openai"
 									@update:model-value="onInput({ chat_endpoint_enabled: true })">
-									{{ t('integration_openai', 'Chat completions') }}
+									{{ t('venice_api_nc_app', 'Chat completions') }}
 								</NcCheckboxRadioSwitch>
 							</div>
 						</div>
@@ -223,8 +223,8 @@
 								v-model="llmExtraParams"
 								class="input"
 								:error="!llmExtraParamsValid"
-								:helper-text="llmExtraParamsValid ? '' : t('integration_openai', 'Not a JSON object yet, so it is not saved')"
-								:label="t('integration_openai', 'Extra completion model parameters')"
+								:helper-text="llmExtraParamsValid ? '' : t('venice_api_nc_app', 'Not a JSON object yet, so it is not saved')"
+								:label="t('venice_api_nc_app', 'Extra completion model parameters')"
 								:placeholder="'{&quot;temperature&quot;:0.7}'"
 								@update:model-value="onLlmExtraParamsInput" />
 							<NcButton variant="tertiary" :title="llmExtraParamHint">
@@ -239,10 +239,10 @@
 								:model-value="String(service.chunk_size)"
 								class="input"
 								type="number"
-								:label="t('integration_openai', 'Max input tokens per request')"
+								:label="t('venice_api_nc_app', 'Max input tokens per request')"
 								@update:model-value="onInput({ chunk_size: parseInt($event) || 0 })" />
 							<NcButton variant="tertiary"
-								:title="t('integration_openai', 'Split the prompt into chunks with each chunk being no more than the specified number of tokens (0 disables chunking)')">
+								:title="t('venice_api_nc_app', 'Split the prompt into chunks with each chunk being no more than the specified number of tokens (0 disables chunking)')">
 								<template #icon>
 									<HelpCircleOutlineIcon />
 								</template>
@@ -254,32 +254,32 @@
 								:model-value="String(service.max_tokens)"
 								class="input"
 								type="number"
-								:label="t('integration_openai', 'Max output tokens per request')"
+								:label="t('venice_api_nc_app', 'Max output tokens per request')"
 								@update:model-value="onInput({ max_tokens: parseInt($event) || 1 })" />
 						</div>
 						<NcCheckboxRadioSwitch
 							:model-value="service.use_max_completion_tokens_param ?? service.is_using_openai"
 							type="switch"
 							@update:model-value="onInput({ use_max_completion_tokens_param: $event })">
-							{{ t('integration_openai', 'Use "{newParam}" parameter instead of the deprecated "{deprecatedParam}"', { newParam: 'max_completion_tokens', deprecatedParam: 'max_tokens' }) }}
+							{{ t('venice_api_nc_app', 'Use "{newParam}" parameter instead of the deprecated "{deprecatedParam}"', { newParam: 'max_completion_tokens', deprecatedParam: 'max_tokens' }) }}
 						</NcCheckboxRadioSwitch>
 						<NcCheckboxRadioSwitch
 							:model-value="service.translation_enabled"
 							type="switch"
 							@update:model-value="onInput({ translation_enabled: $event })">
-							{{ t('integration_openai', 'Offer translation') }}
+							{{ t('venice_api_nc_app', 'Offer translation') }}
 						</NcCheckboxRadioSwitch>
-						<h5>{{ t('integration_openai', 'System prompts') }}</h5>
+						<h5>{{ t('venice_api_nc_app', 'System prompts') }}</h5>
 						<div class="line">
 							<NcTextArea
 								:id="'openai-summary-system-prompt-' + service.id"
 								:model-value="service.system_prompt_summary"
 								class="input input--full"
-								:label="t('integration_openai', 'Summary system prompt')"
-								:placeholder="t('integration_openai', 'Leave empty to use the default summary prompt')"
+								:label="t('venice_api_nc_app', 'Summary system prompt')"
+								:placeholder="t('venice_api_nc_app', 'Leave empty to use the default summary prompt')"
 								@update:model-value="onInput({ system_prompt_summary: $event })" />
 							<NcButton variant="tertiary"
-								:title="t('integration_openai', 'When set, it replaces default summary prompt. The Format and Complexity options are still appended to it.')">
+								:title="t('venice_api_nc_app', 'When set, it replaces default summary prompt. The Format and Complexity options are still appended to it.')">
 								<template #icon>
 									<HelpCircleOutlineIcon />
 								</template>
@@ -290,43 +290,43 @@
 								:id="'openai-translate-system-prompt-' + service.id"
 								:model-value="service.system_prompt_translate"
 								class="input input--full"
-								:label="t('integration_openai', 'Translation system prompt')"
-								:placeholder="t('integration_openai', 'Leave empty to use the default translation prompt')"
+								:label="t('venice_api_nc_app', 'Translation system prompt')"
+								:placeholder="t('venice_api_nc_app', 'Leave empty to use the default translation prompt')"
 								@update:model-value="onInput({ system_prompt_translate: $event })" />
 							<NcButton variant="tertiary"
-								:title="t('integration_openai', 'Additional instructions for translations.')">
+								:title="t('venice_api_nc_app', 'Additional instructions for translations.')">
 								<template #icon>
 									<HelpCircleOutlineIcon />
 								</template>
 							</NcButton>
 						</div>
-						<h5>{{ t('integration_openai', 'Multimodal LLM Support') }}</h5>
+						<h5>{{ t('venice_api_nc_app', 'Multimodal LLM Support') }}</h5>
 						<NcNoteCard type="info">
-							{{ t('integration_openai', 'Which kinds of attachments the models of this service accept.') }}
+							{{ t('venice_api_nc_app', 'Which kinds of attachments the models of this service accept.') }}
 						</NcNoteCard>
 						<NcCheckboxRadioSwitch
 							:model-value="service.multimodal_image_enabled"
 							type="switch"
 							@update:model-value="onInput({ multimodal_image_enabled: $event })">
-							{{ t('integration_openai', 'Image attachments') }}
+							{{ t('venice_api_nc_app', 'Image attachments') }}
 						</NcCheckboxRadioSwitch>
 						<NcCheckboxRadioSwitch
 							:model-value="service.multimodal_audio_enabled"
 							type="switch"
 							@update:model-value="onInput({ multimodal_audio_enabled: $event })">
-							{{ t('integration_openai', 'Audio attachments') }}
+							{{ t('venice_api_nc_app', 'Audio attachments') }}
 						</NcCheckboxRadioSwitch>
 						<NcCheckboxRadioSwitch
 							:model-value="service.multimodal_video_enabled"
 							type="switch"
 							@update:model-value="onInput({ multimodal_video_enabled: $event })">
-							{{ t('integration_openai', 'Video attachments') }}
+							{{ t('venice_api_nc_app', 'Video attachments') }}
 						</NcCheckboxRadioSwitch>
 						<NcCheckboxRadioSwitch
 							:model-value="service.multimodal_document_enabled"
 							type="switch"
 							@update:model-value="onInput({ multimodal_document_enabled: $event })">
-							{{ t('integration_openai', 'Document attachments') }}
+							{{ t('venice_api_nc_app', 'Document attachments') }}
 						</NcCheckboxRadioSwitch>
 					</template>
 
@@ -339,7 +339,7 @@
 								class="input"
 								:error="!defaultImageSizeValid"
 								:helper-text="defaultImageSizeValid ? '' : defaultImageSizeError"
-								:label="t('integration_openai', 'Default image size')"
+								:label="t('venice_api_nc_app', 'Default image size')"
 								@update:model-value="onDefaultImageSizeInput" />
 							<NcButton variant="tertiary" :title="defaultImageSizeParamHint">
 								<template #icon>
@@ -351,7 +351,7 @@
 							:model-value="service.image_request_auth ?? !service.is_using_openai"
 							type="switch"
 							@update:model-value="onInput({ image_request_auth: $event })">
-							{{ t('integration_openai', 'Use authentication for image retrieval request') }}
+							{{ t('venice_api_nc_app', 'Use authentication for image retrieval request') }}
 						</NcCheckboxRadioSwitch>
 					</template>
 
@@ -364,11 +364,11 @@
 								:multiple="true"
 								:taggable="true"
 								:close-on-select="false"
-								:input-label="t('integration_openai', 'TTS Voices')"
+								:input-label="t('venice_api_nc_app', 'TTS Voices')"
 								:create-option="option => option.trim()"
 								@update:model-value="onInput({ tts_voices: $event })" />
 							<NcButton variant="tertiary"
-								:title="t('integration_openai', 'A list of voices supported by the endpoint you are using. Defaults to openai\'s list.')">
+								:title="t('venice_api_nc_app', 'A list of voices supported by the endpoint you are using. Defaults to openai\'s list.')">
 								<template #icon>
 									<HelpCircleOutlineIcon />
 								</template>
@@ -378,7 +378,7 @@
 							<NcSelect
 								:model-value="service.default_tts_voice"
 								:options="service.tts_voices"
-								:input-label="t('integration_openai', 'Default voice to use')"
+								:input-label="t('venice_api_nc_app', 'Default voice to use')"
 								@update:model-value="onInput({ default_tts_voice: $event ?? '' })" />
 						</div>
 					</template>
@@ -386,20 +386,20 @@
 			</div>
 
 			<!-- Quotas -->
-			<h4>{{ t('integration_openai', 'Usage quotas of this service') }}</h4>
+			<h4>{{ t('venice_api_nc_app', 'Usage quotas of this service') }}</h4>
 			<NcNoteCard type="info">
-				{{ t('integration_openai', 'A per-user quota for each quota type can be set. If the user has not provided their own credentials for this service, and a quota rule is not specified for this user or any of their groups, this quota will be enforced.') }}
-				{{ t('integration_openai', '"0" means unlimited usage for a particular quota type.') }}
+				{{ t('venice_api_nc_app', 'A per-user quota for each quota type can be set. If the user has not provided their own credentials for this service, and a quota rule is not specified for this user or any of their groups, this quota will be enforced.') }}
+				{{ t('venice_api_nc_app', '"0" means unlimited usage for a particular quota type.') }}
 			</NcNoteCard>
 			<table class="quota-table">
 				<thead>
 					<tr>
 						<th width="120px">
-							{{ t('integration_openai', 'Quota type') }}
+							{{ t('venice_api_nc_app', 'Quota type') }}
 						</th>
-						<th>{{ t('integration_openai', 'Per-user quota / period') }}</th>
+						<th>{{ t('venice_api_nc_app', 'Per-user quota / period') }}</th>
 						<th v-if="usage !== null">
-							{{ t('integration_openai', 'Current system-wide usage / period') }}
+							{{ t('venice_api_nc_app', 'Current system-wide usage / period') }}
 						</th>
 					</tr>
 				</thead>
@@ -411,7 +411,7 @@
 						<td>
 							<input :id="'openai-api-quota-' + service.id + '-' + index"
 								:value="service.quotas[index]"
-								:title="t('integration_openai', 'A per-user limit for usage of this API type (0 for unlimited)')"
+								:title="t('venice_api_nc_app', 'A per-user limit for usage of this API type (0 for unlimited)')"
 								type="number"
 								@input="onQuotaInput(index, $event.target.value)">
 							<span class="text-cell">{{ quota.unit }}</span>
@@ -510,8 +510,8 @@ export default {
 			// so that expanding a service again does not re-query the service
 			modelsLoaded: false,
 			detecting: false,
-			llmExtraParamHint: t('integration_openai', 'JSON object. Check the API documentation to get the list of all available parameters. For example: {example}', { example: '{"stop":".","temperature":0.7}' }, null, { escape: false, sanitize: false }),
-			defaultImageSizeParamHint: t('integration_openai', 'Must be in 256x256 format (default is {default})', { default: '1024x1024' }),
+			llmExtraParamHint: t('venice_api_nc_app', 'JSON object. Check the API documentation to get the list of all available parameters. For example: {example}', { example: '{"stop":".","temperature":0.7}' }, null, { escape: false, sanitize: false }),
+			defaultImageSizeParamHint: t('venice_api_nc_app', 'Must be in 256x256 format (default is {default})', { default: '1024x1024' }),
 		}
 	},
 
@@ -533,29 +533,29 @@ export default {
 		},
 		defaultImageSizeError() {
 			// TRANSLATORS Error below the "Default image size" field while the value is not valid yet. {format} is the literal text <width>x<height>, e.g. 1024x1024
-			return t('integration_openai', 'Not a {format} size yet, so it is not saved', { format: '<width>x<height>' })
+			return t('venice_api_nc_app', 'Not a {format} size yet, so it is not saved', { format: '<width>x<height>' })
 		},
 		modalities() {
 			return [
 				{
 					key: 'text',
-					label: t('integration_openai', 'Text generation'),
-					selectorLabel: t('integration_openai', 'Text models to expose'),
+					label: t('venice_api_nc_app', 'Text generation'),
+					selectorLabel: t('venice_api_nc_app', 'Text models to expose'),
 				},
 				{
 					key: 'image',
-					label: t('integration_openai', 'Image generation'),
-					selectorLabel: t('integration_openai', 'Image models to expose'),
+					label: t('venice_api_nc_app', 'Image generation'),
+					selectorLabel: t('venice_api_nc_app', 'Image models to expose'),
 				},
 				{
 					key: 'stt',
-					label: t('integration_openai', 'Audio transcription'),
-					selectorLabel: t('integration_openai', 'Transcription models to expose'),
+					label: t('venice_api_nc_app', 'Audio transcription'),
+					selectorLabel: t('venice_api_nc_app', 'Transcription models to expose'),
 				},
 				{
 					key: 'tts',
-					label: t('integration_openai', 'Text to speech'),
-					selectorLabel: t('integration_openai', 'Speech models to expose'),
+					label: t('venice_api_nc_app', 'Text to speech'),
+					selectorLabel: t('venice_api_nc_app', 'Speech models to expose'),
 				},
 			]
 		},
@@ -580,10 +580,10 @@ export default {
 		},
 		quotaTypeLabels() {
 			return [
-				t('integration_openai', 'Text generation'),
-				t('integration_openai', 'Image generation'),
-				t('integration_openai', 'Audio transcription'),
-				t('integration_openai', 'Text to speech'),
+				t('venice_api_nc_app', 'Text generation'),
+				t('venice_api_nc_app', 'Image generation'),
+				t('venice_api_nc_app', 'Audio transcription'),
+				t('venice_api_nc_app', 'Text to speech'),
 			]
 		},
 		/** The modalities this service exposes models for, for the collapsed header */
@@ -592,7 +592,7 @@ export default {
 				.filter(modality => this.service[modality.key + '_enabled'] && this.service[modality.key + '_models'].length > 0)
 				.map(modality => modality.label)
 			if (active.length === 0) {
-				return t('integration_openai', 'No models exposed')
+				return t('venice_api_nc_app', 'No models exposed')
 			}
 			return active.join(', ')
 		},
@@ -659,13 +659,13 @@ export default {
 		async loadModels() {
 			this.loadingModels = true
 			try {
-				const url = generateUrl('/apps/integration_openai/services/{id}/models', { id: this.service.id })
+				const url = generateUrl('/apps/venice_api_nc_app/services/{id}/models', { id: this.service.id })
 				const response = await axios.get(url)
 				this.models = (response.data?.data ?? []).map(model => model.id)
 				this.modelsLoaded = true
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to load the models of {service}', { service: this.service.display_name })
+					t('venice_api_nc_app', 'Failed to load the models of {service}', { service: this.service.display_name })
 					+ ': ' + (error.response?.data?.error ?? ''),
 					{ timeout: 10000 },
 				)
@@ -677,12 +677,12 @@ export default {
 		async autoDetectModalities() {
 			this.detecting = true
 			try {
-				const url = generateUrl('/apps/integration_openai/services/{id}/auto-detect-modalities', { id: this.service.id })
+				const url = generateUrl('/apps/venice_api_nc_app/services/{id}/auto-detect-modalities', { id: this.service.id })
 				const response = await axios.post(url)
 				this.$emit('detected', response.data ?? {})
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to detect the supported modalities')
+					t('venice_api_nc_app', 'Failed to detect the supported modalities')
 					+ ': ' + (error.response?.data?.error ?? ''),
 					{ timeout: 10000 },
 				)

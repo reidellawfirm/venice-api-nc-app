@@ -5,11 +5,11 @@
 <template>
 	<div>
 		<NcNoteCard type="info">
-			{{ t('integration_openai', 'Rules can be set for specific groups or users. Each rule applies to a single service and overrides the quota configured on that service.') }}
-			{{ t('integration_openai', 'Only the rule with the highest priority is active if multiple rules of the same service match.') }}
+			{{ t('venice_api_nc_app', 'Rules can be set for specific groups or users. Each rule applies to a single service and overrides the quota configured on that service.') }}
+			{{ t('venice_api_nc_app', 'Only the rule with the highest priority is active if multiple rules of the same service match.') }}
 		</NcNoteCard>
 		<NcNoteCard v-if="services.length === 0" type="warning">
-			{{ t('integration_openai', 'Connect a service to set quota rules for it.') }}
+			{{ t('venice_api_nc_app', 'Connect a service to set quota rules for it.') }}
 		</NcNoteCard>
 		<Rule v-for="(rule, index) in state"
 			:key="index"
@@ -18,7 +18,7 @@
 			:services="services"
 			@delete="removeRule(index)" />
 		<NcButton :disabled="services.length === 0" @click="addRule">
-			{{ t('integration_openai', 'Add Quota rule') }}
+			{{ t('venice_api_nc_app', 'Add Quota rule') }}
 		</NcButton>
 	</div>
 </template>
@@ -54,7 +54,7 @@ export default {
 
 	data() {
 		return {
-			state: loadState('integration_openai', 'rules', []),
+			state: loadState('venice_api_nc_app', 'rules', []),
 		}
 	},
 
@@ -75,14 +75,14 @@ export default {
 
 	methods: {
 		addRule() {
-			return axios.post(generateUrl('/apps/integration_openai/quota/rule')).then((response) => {
+			return axios.post(generateUrl('/apps/venice_api_nc_app/quota/rule')).then((response) => {
 				const data = response.data ?? {}
 				console.debug(data)
 				this.state.push(data)
-				showSuccess(t('integration_openai', 'Quota rule created'))
+				showSuccess(t('venice_api_nc_app', 'Quota rule created'))
 			}).catch((error) => {
 				showError(
-					t('integration_openai', 'Failed to add quota rule')
+					t('venice_api_nc_app', 'Failed to add quota rule')
 					+ ': ' + error.response?.data?.error,
 					{ timeout: 10000 },
 				)
@@ -90,16 +90,16 @@ export default {
 			})
 		},
 		removeRule(index) {
-			return axios.delete(generateUrl('/apps/integration_openai/quota/rule'), {
+			return axios.delete(generateUrl('/apps/venice_api_nc_app/quota/rule'), {
 				params: {
 					id: this.state[index].id,
 				},
 			}).then(() => {
 				this.state.splice(index, 1)
-				showSuccess(t('integration_openai', 'Quota rule deleted'))
+				showSuccess(t('venice_api_nc_app', 'Quota rule deleted'))
 			}).catch((error) => {
 				showError(
-					t('integration_openai', 'Failed to delete quota rule')
+					t('venice_api_nc_app', 'Failed to delete quota rule')
 					+ ': ' + error.response?.data?.error,
 					{ timeout: 10000 },
 				)

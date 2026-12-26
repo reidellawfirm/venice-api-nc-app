@@ -6,7 +6,7 @@
 	<div class="container">
 		<NcNoteCard type="info">
 			{{
-				t('integration_openai', 'Daily quotas are floating quotas while monthly reset on a certain day of the month')
+				t('venice_api_nc_app', 'Daily quotas are floating quotas while monthly reset on a certain day of the month')
 			}}
 		</NcNoteCard>
 		<div class="line">
@@ -27,7 +27,7 @@
 		</div>
 		<div v-if="value.unit==='month'" class="line">
 			<span class="text-cell">
-				{{ t('integration_openai', 'On day') }}
+				{{ t('venice_api_nc_app', 'On day') }}
 			</span>
 			<NcInputField
 				id="quota"
@@ -71,8 +71,8 @@ export default {
 	data() {
 		return {
 			unitOptions: [
-				{ id: 'day', label: t('integration_openai', 'Days') },
-				{ id: 'month', label: t('integration_openai', 'Months') },
+				{ id: 'day', label: t('venice_api_nc_app', 'Days') },
+				{ id: 'month', label: t('venice_api_nc_app', 'Months') },
 			],
 		}
 	},
@@ -86,13 +86,13 @@ export default {
 		},
 		resetText() {
 			return this.floating
-				? n('integration_openai', 'Quota will be enforced based on last %n day of usage', 'Quota will be enforced based on last %n days of usage', this.value.length)
-				: n('integration_openai', 'Quota will reset for all the users every month on day number {nth_day}', 'Quota will reset for all the users every %n months on day number {nth_day}', this.value.length, { nth_day: this.value.day }) // TRANSLATORS: "nth_day" is a number like 1, 12, etc
+				? n('venice_api_nc_app', 'Quota will be enforced based on last %n day of usage', 'Quota will be enforced based on last %n days of usage', this.value.length)
+				: n('venice_api_nc_app', 'Quota will reset for all the users every month on day number {nth_day}', 'Quota will reset for all the users every %n months on day number {nth_day}', this.value.length, { nth_day: this.value.day }) // TRANSLATORS: "nth_day" is a number like 1, 12, etc
 		},
 		textBeforeInput() {
 			return this.floating
-				? t('integration_openai', 'Quota enforcement time') // TRANSLATORS: In front of number input that allows you to select a number of days
-				: t('integration_openai', 'Reset quota every') // TRANSLATORS: In front of number input that allows you to select a number of months
+				? t('venice_api_nc_app', 'Quota enforcement time') // TRANSLATORS: In front of number input that allows you to select a number of days
+				: t('venice_api_nc_app', 'Reset quota every') // TRANSLATORS: In front of number input that allows you to select a number of months
 		},
 	},
 

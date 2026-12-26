@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
-use OCA\OpenAi\AppInfo\Application;
+use OCA\VeniceApi\AppInfo\Application;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
@@ -40,7 +40,7 @@ class TranslateService {
 
 	public function __construct(
 		private LoggerInterface $logger,
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private ChunkService $chunkService,
 		private ICacheFactory $cacheFactory,
 	) {
@@ -92,7 +92,7 @@ class TranslateService {
 			$systemPrompt .= PHP_EOL . $adminSystemPrompt;
 		}
 
-		$cache = $this->cacheFactory->createDistributed('integration_openai');
+		$cache = $this->cacheFactory->createDistributed('venice_api_nc_app');
 		foreach ($chunks as $chunk) {
 			$progress += $increase;
 			$cacheKey = $sourceLanguageCode . '/' . $targetLanguageCode . '/' . md5($chunk);

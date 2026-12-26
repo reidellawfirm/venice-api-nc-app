@@ -7,10 +7,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Tests\Unit\Service;
+namespace OCA\VeniceApi\Tests\Unit\Service;
 
-use OCA\OpenAi\Service\AudioTranscodingService;
-use OCA\OpenAi\Service\FileFormatDetector;
+use OCA\VeniceApi\Service\AudioTranscodingService;
+use OCA\VeniceApi\Service\FileFormatDetector;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use OCP\IBinaryFinder;

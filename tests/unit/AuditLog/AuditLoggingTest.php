@@ -7,20 +7,20 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Tests\Unit\AuditLog;
+namespace OCA\VeniceApi\Tests\Unit\AuditLog;
 
 use Exception;
-use OCA\OpenAi\AuditLog\Operation;
-use OCA\OpenAi\Controller\QuotaRuleController;
-use OCA\OpenAi\Controller\ServiceController;
-use OCA\OpenAi\Db\QuotaRuleMapper;
-use OCA\OpenAi\Db\QuotaUsageMapper;
-use OCA\OpenAi\Db\QuotaUserMapper;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\OpenAiSettingsService;
-use OCA\OpenAi\Service\QuotaRuleService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AuditLog\Operation;
+use OCA\VeniceApi\Controller\QuotaRuleController;
+use OCA\VeniceApi\Controller\ServiceController;
+use OCA\VeniceApi\Db\QuotaRuleMapper;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\Db\QuotaUserMapper;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\VeniceSettingsService;
+use OCA\VeniceApi\Service\QuotaRuleService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\Config\IUserConfig;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -120,12 +120,12 @@ class AuditLoggingTest extends TestCase {
 		$this->assertStringNotContainsString('secret-key', json_encode($this->events[0]->getParameters()));
 	}
 
-	private function serviceController(ServicesService $servicesService, ?OpenAiAPIService $apiService = null): ServiceController {
+	private function serviceController(ServicesService $servicesService, ?VeniceAPIService $apiService = null): ServiceController {
 		return new ServiceController(
-			'integration_openai',
+			'venice_api_nc_app',
 			$this->createMock(IRequest::class),
 			$servicesService,
-			$apiService ?? $this->createMock(OpenAiAPIService::class),
+			$apiService ?? $this->createMock(VeniceAPIService::class),
 			$this->eventDispatcher,
 			'admin',
 		);
@@ -171,7 +171,7 @@ class AuditLoggingTest extends TestCase {
 	public function testAutoDetectedModalitiesAreLoggedAsUpdate(): void {
 		$servicesService = $this->createMock(ServicesService::class);
 		$servicesService->method('getServiceOrFail')->willReturn(ServiceConfig::fromArray('s1', []));
-		$apiService = $this->createMock(OpenAiAPIService::class);
+		$apiService = $this->createMock(VeniceAPIService::class);
 		$apiService->method('autoDetectModalities')->willReturn(['image_enabled' => true, 'stt_enabled' => false, 'tts_enabled' => false]);
 
 		$this->serviceController($servicesService, $apiService)->autoDetectModalities('s1');
@@ -300,7 +300,7 @@ class AuditLoggingTest extends TestCase {
 	}
 
 	public function testAdminConfigUpdated(): void {
-		$service = new OpenAiSettingsService($this->createMock(IUserConfig::class), $this->createMock(IAppConfig::class), $this->eventDispatcher);
+		$service = new VeniceSettingsService($this->createMock(IUserConfig::class), $this->createMock(IAppConfig::class), $this->eventDispatcher);
 
 		$service->setAdminConfig(['usage_storage_time' => 30]);
 
@@ -310,7 +310,7 @@ class AuditLoggingTest extends TestCase {
 	public function testQuotaUsageExported(): void {
 		$quotaRuleService = $this->createMock(QuotaRuleService::class);
 		$quotaRuleService->method('getQuotaUsage')->willReturn([['Name', 'Usage']]);
-		$controller = new QuotaRuleController('integration_openai', $this->createMock(IRequest::class), $quotaRuleService, $this->eventDispatcher);
+		$controller = new QuotaRuleController('venice_api_nc_app', $this->createMock(IRequest::class), $quotaRuleService, $this->eventDispatcher);
 
 		$controller->getQuotaUsage(100, 200, 0);
 

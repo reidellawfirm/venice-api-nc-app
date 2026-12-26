@@ -5,13 +5,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\AppInfo;
+namespace OCA\VeniceApi\AppInfo;
 
-use OCA\OpenAi\Capabilities;
-use OCA\OpenAi\ConfigLexicon;
-use OCA\OpenAi\Listener\TaskProcessingProviderListener;
-use OCA\OpenAi\Notification\Notifier;
-use OCA\OpenAi\TaskProcessing\ImageToImageTaskType;
+use OCA\VeniceApi\Capabilities;
+use OCA\VeniceApi\ConfigLexicon;
+use OCA\VeniceApi\Listener\TaskProcessingProviderListener;
+use OCA\VeniceApi\Notification\Notifier;
+use OCA\VeniceApi\TaskProcessing\ImageToImageTaskType;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -19,21 +19,25 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\TaskProcessing\Events\GetTaskProcessingProvidersEvent;
 
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'integration_openai';
+	public const APP_ID = 'venice_api_nc_app';
 
-	public const OPENAI_API_BASE_URL = 'https://api.openai.com/v1';
-	public const OPENAI_DEFAULT_REQUEST_TIMEOUT = 60 * 4;
-	public const USER_AGENT = 'Nextcloud OpenAI/LocalAI integration';
+	public const VENICE_API_BASE_URL = 'https://api.venice.ai/api/v1';
+	public const VENICE_DEFAULT_REQUEST_TIMEOUT = 60 * 4;
+	public const USER_AGENT = 'Nextcloud Venice AI integration';
+
+	// Kept under their historical names so the rest of the app keeps compiling;
+	// the values are the Venice endpoints and defaults.
+	public const OPENAI_API_BASE_URL = self::VENICE_API_BASE_URL;
+	public const OPENAI_DEFAULT_REQUEST_TIMEOUT = self::VENICE_DEFAULT_REQUEST_TIMEOUT;
 
 	public const DEFAULT_MODEL_ID = 'Default';
-	public const DEFAULT_COMPLETION_MODEL_ID = 'gpt-4.1-mini';
-	public const DEFAULT_IMAGE_MODEL_ID = 'gpt-image-1-mini';
-	public const DEFAULT_TRANSCRIPTION_MODEL_ID = 'whisper-1';
-	public const DEFAULT_SPEECH_MODEL_ID = 'tts-1-hd';
-	public const DEFAULT_SPEECH_VOICE = 'alloy';
+	public const DEFAULT_COMPLETION_MODEL_ID = 'kimi-k3';
+	public const DEFAULT_IMAGE_MODEL_ID = 'venice-sd35';
+	public const DEFAULT_TRANSCRIPTION_MODEL_ID = 'nvidia/parakeet-tdt-0.6b-v3';
+	public const DEFAULT_SPEECH_MODEL_ID = 'tts-kokoro';
+	public const DEFAULT_SPEECH_VOICE = 'af_bella';
 	public const DEFAULT_SPEECH_VOICES = [
-		'alloy', 'ash', 'ballad', 'coral', 'echo', 'fable',
-		'onyx', 'nova', 'sage', 'shimmer', 'verse'
+		'af_bella', 'af_heart', 'af_nicole', 'am_adam', 'am_michael', 'bf_emma'
 	];
 	public const DEFAULT_SUBTITLE_FORMAT = 'srt';
 	public const SUPPORTED_SUBTITLE_FORMATS = [
@@ -94,9 +98,9 @@ class Application extends App implements IBootstrap {
 		$vendorDir = __DIR__ . '/../../vendor';
 		\spl_autoload_register(function (string $class) use ($vendorDir) {
 			$prefixes = [
-				'OCA\\OpenAi\\Vendor\\lsolesen\\pel\\' => $vendorDir . '/fileeye/pel/src/',
-				'OCA\\OpenAi\\Vendor\\RtfHtmlPhp\\' => $vendorDir . '/henck/rtf-to-html/src/',
-				'OCA\\OpenAi\\Vendor\\Smalot\\PdfParser\\' => $vendorDir . '/smalot/pdfparser/src/Smalot/PdfParser/',
+				'OCA\\VeniceApi\\Vendor\\lsolesen\\pel\\' => $vendorDir . '/fileeye/pel/src/',
+				'OCA\\VeniceApi\\Vendor\\RtfHtmlPhp\\' => $vendorDir . '/henck/rtf-to-html/src/',
+				'OCA\\VeniceApi\\Vendor\\Smalot\\PdfParser\\' => $vendorDir . '/smalot/pdfparser/src/Smalot/PdfParser/',
 			];
 			foreach ($prefixes as $prefix => $baseDir) {
 				if (!str_starts_with($class, $prefix)) {

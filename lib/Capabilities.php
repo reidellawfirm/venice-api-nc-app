@@ -7,10 +7,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi;
+namespace OCA\VeniceApi;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\Capabilities\IPublicCapability;
 
 class Capabilities implements IPublicCapability {
@@ -22,7 +22,7 @@ class Capabilities implements IPublicCapability {
 	public function getCapabilities(): array {
 		return [
 			Application::APP_ID => [
-				'uses_openai' => $this->servicesService->hasOpenAiService(),
+				'uses_openai' => $this->servicesService->hasVeniceService(),
 			],
 		];
 	}

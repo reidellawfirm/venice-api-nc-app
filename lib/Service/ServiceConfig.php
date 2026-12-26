@@ -7,16 +7,16 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
 use JsonSerializable;
-use OCA\OpenAi\AppInfo\Application;
+use OCA\VeniceApi\AppInfo\Application;
 
 /**
  * Immutable configuration of one connected OpenAI-compatible service.
  *
  * Instances are created by {@see ServicesService}, which takes care of
- * decrypting the secrets. They are handed to {@see OpenAiAPIService} to
+ * decrypting the secrets. They are handed to {@see VeniceAPIService} to
  * address a specific endpoint and to the task processing providers to
  * describe which service they belong to.
  */
@@ -398,7 +398,7 @@ class ServiceConfig implements JsonSerializable {
 	 * Whether requests to this service authenticate with basic auth.
 	 *
 	 * The OpenAI API only accepts a bearer token, so the basic auth switch is
-	 * ignored for it. This is the branch {@see OpenAiAPIService::request()}
+	 * ignored for it. This is the branch {@see VeniceAPIService::request()}
 	 * takes, and therefore what decides which credentials of a user are
 	 * actually used.
 	 */

@@ -7,10 +7,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi;
+namespace OCA\VeniceApi;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\Config\Lexicon\Entry;
 use OCP\Config\Lexicon\ILexicon;
 use OCP\Config\Lexicon\Strictness;

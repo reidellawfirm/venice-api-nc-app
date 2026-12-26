@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Cron;
+namespace OCA\VeniceApi\Cron;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Db\QuotaUsageMapper;
-use OCA\OpenAi\Service\OpenAiSettingsService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\Service\VeniceSettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -21,7 +21,7 @@ class CleanupQuotaDb extends TimedJob {
 		ITimeFactory $time,
 		private QuotaUsageMapper $quotaUsageMapper,
 		private LoggerInterface $logger,
-		private OpenAiSettingsService $openAiSettingsService,
+		private VeniceSettingsService $openAiSettingsService,
 	) {
 		parent::__construct($time);
 		$this->setInterval(60 * 60 * 24); // Daily

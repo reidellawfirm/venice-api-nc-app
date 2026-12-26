@@ -14,13 +14,13 @@ declare(strict_types=1);
  * written by the deprecated IConfig API.
  */
 
-namespace OCA\OpenAi\Tests\Unit\Service;
+namespace OCA\VeniceApi\Tests\Unit\Service;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Migration\Version060100Date20261215160423;
-use OCA\OpenAi\Service\OpenAiSettingsService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Migration\Version060100Date20261215160423;
+use OCA\VeniceApi\Service\VeniceSettingsService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\Config\IUserConfig;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
@@ -37,7 +37,7 @@ class UserConfigTest extends TestCase {
 	private const TEST_USER2 = 'ucfg_test_user2';
 
 	private ServicesService $servicesService;
-	private OpenAiSettingsService $settingsService;
+	private VeniceSettingsService $settingsService;
 	private IUserConfig $userConfig;
 	private IDBConnection $db;
 	private ICrypto $crypto;
@@ -58,7 +58,7 @@ class UserConfigTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->servicesService = \OCP\Server::get(ServicesService::class);
-		$this->settingsService = \OCP\Server::get(OpenAiSettingsService::class);
+		$this->settingsService = \OCP\Server::get(VeniceSettingsService::class);
 		$this->userConfig = \OCP\Server::get(IUserConfig::class);
 		$this->db = \OCP\Server::get(IDBConnection::class);
 		$this->crypto = \OCP\Server::get(ICrypto::class);

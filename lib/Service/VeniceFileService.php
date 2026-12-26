@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
-use OCA\OpenAi\Vendor\RtfHtmlPhp\Document;
-use OCA\OpenAi\Vendor\RtfHtmlPhp\Html\HtmlFormatter;
-use OCA\OpenAi\Vendor\Smalot\PdfParser\Parser;
+use OCA\VeniceApi\Vendor\RtfHtmlPhp\Document;
+use OCA\VeniceApi\Vendor\RtfHtmlPhp\Html\HtmlFormatter;
+use OCA\VeniceApi\Vendor\Smalot\PdfParser\Parser;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
@@ -23,7 +23,7 @@ use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\AudioToText;
 use Psr\Log\LoggerInterface;
 
-class OpenAiFileService {
+class VeniceFileService {
 	private const MAX_FILE_SIZE_BYTES = 50_000_000;
 
 	private const VALID_IMAGE_MIME_TYPES = [
@@ -233,7 +233,7 @@ class OpenAiFileService {
 			}
 			$customTaskID = 'multimodal_fallback:' . $file->getId();
 
-			$potentialTasks = $this->taskProcessingManager->getTasks($userId, AudioToText::ID, 'integration_openai', $customTaskID, Task::STATUS_SUCCESSFUL);
+			$potentialTasks = $this->taskProcessingManager->getTasks($userId, AudioToText::ID, 'venice_api_nc_app', $customTaskID, Task::STATUS_SUCCESSFUL);
 			if (count($potentialTasks) > 0) {
 				$resultTask = $potentialTasks[0];
 			} else {
@@ -242,7 +242,7 @@ class OpenAiFileService {
 					[
 						'input' => $file->getId(),
 					],
-					'integration_openai',
+					'venice_api_nc_app',
 					$userId,
 					$customTaskID,
 				);

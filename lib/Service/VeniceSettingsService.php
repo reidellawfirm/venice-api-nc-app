@@ -5,13 +5,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
 use DateInterval;
 use DateTime;
 use Exception;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\AuditLog\Operation;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\AuditLog\Operation;
 use OCP\Config\IUserConfig;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -24,7 +24,7 @@ use OCP\IAppConfig;
  * instead. What remains here is global: the quota period, how long usage is
  * stored and the user preferences that are not tied to a service.
  */
-class OpenAiSettingsService {
+class VeniceSettingsService {
 	private const ADMIN_CONFIG_TYPES = [
 		'quota_period' => 'array',
 		'usage_storage_time' => 'integer',

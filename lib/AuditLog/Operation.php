@@ -7,7 +7,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\AuditLog;
+namespace OCA\VeniceApi\AuditLog;
 
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 
@@ -15,16 +15,16 @@ use OCP\Log\Audit\CriticalActionPerformedEvent;
  * Operations of this app that are written to the admin audit log
  */
 enum Operation: string {
-	case ServiceCreated = 'integration_openai.service.created';
-	case ServiceCredentialsUpdated = 'integration_openai.service_credentials.updated';
-	case ServiceUpdated = 'integration_openai.service.updated';
-	case ServiceDeleted = 'integration_openai.service.deleted';
-	case UserCredentialsUpdated = 'integration_openai.user_credentials.updated';
-	case QuotaRuleCreated = 'integration_openai.quota_rule.created';
-	case QuotaRuleUpdated = 'integration_openai.quota_rule.updated';
-	case QuotaRuleDeleted = 'integration_openai.quota_rule.deleted';
-	case AdminConfigUpdated = 'integration_openai.admin_config.updated';
-	case QuotaUsageExported = 'integration_openai.quota_usage.exported';
+	case ServiceCreated = 'venice_api_nc_app.service.created';
+	case ServiceCredentialsUpdated = 'venice_api_nc_app.service_credentials.updated';
+	case ServiceUpdated = 'venice_api_nc_app.service.updated';
+	case ServiceDeleted = 'venice_api_nc_app.service.deleted';
+	case UserCredentialsUpdated = 'venice_api_nc_app.user_credentials.updated';
+	case QuotaRuleCreated = 'venice_api_nc_app.quota_rule.created';
+	case QuotaRuleUpdated = 'venice_api_nc_app.quota_rule.updated';
+	case QuotaRuleDeleted = 'venice_api_nc_app.quota_rule.deleted';
+	case AdminConfigUpdated = 'venice_api_nc_app.admin_config.updated';
+	case QuotaUsageExported = 'venice_api_nc_app.quota_usage.exported';
 
 	/**
 	 * Builds the audit event; the operation is attached on servers whose event supports it (Nextcloud 36+).

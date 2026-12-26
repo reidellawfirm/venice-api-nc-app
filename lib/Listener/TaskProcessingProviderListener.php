@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Listener;
+namespace OCA\VeniceApi\Listener;
 
-use OCA\OpenAi\TaskProcessing\ProviderFactory;
+use OCA\VeniceApi\TaskProcessing\ProviderFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\TaskProcessing\Events\GetTaskProcessingProvidersEvent;

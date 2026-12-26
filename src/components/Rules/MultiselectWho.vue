@@ -64,10 +64,10 @@
 				}" />
 		</template>
 		<template #noOptions>
-			{{ t("integration_openai", "No recommendations. Start typing.") }}
+			{{ t("venice_api_nc_app", "No recommendations. Start typing.") }}
 		</template>
 		<template #noResult>
-			{{ t("integration_openai", "No result.") }}
+			{{ t("venice_api_nc_app", "No result.") }}
 		</template>
 	</NcSelect>
 </template>
@@ -106,7 +106,7 @@ export default {
 		},
 		placeholder: {
 			type: String,
-			default: t('integration_openai', 'Who?'),
+			default: t('venice_api_nc_app', 'Who?'),
 		},
 	},
 
@@ -213,7 +213,7 @@ export default {
 					this.suggestions = response.data.ocs.data
 				})
 				.catch((error) => {
-					showError(t('integration_openai', 'Impossible to get user/group list'))
+					showError(t('venice_api_nc_app', 'Impossible to get user/group list'))
 					console.error(error)
 				})
 				.finally(() => {

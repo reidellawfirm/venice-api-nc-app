@@ -7,13 +7,13 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Tests\Unit\Provider;
+namespace OCA\VeniceApi\Tests\Unit\Provider;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\WatermarkingService;
-use OCA\OpenAi\TaskProcessing\ImageToImageProvider;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\WatermarkingService;
+use OCA\VeniceApi\TaskProcessing\ImageToImageProvider;
 use OCP\Files\File;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
@@ -25,15 +25,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class ImageToImageProviderSizeTest extends TestCase {
-	/** @var OpenAiAPIService&MockObject */
-	private OpenAiAPIService $openAiAPIService;
+	/** @var VeniceAPIService&MockObject */
+	private VeniceAPIService $openAiAPIService;
 	/** @var IL10N&MockObject */
 	private IL10N $l10n;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->openAiAPIService = $this->createMock(OpenAiAPIService::class);
+		$this->openAiAPIService = $this->createMock(VeniceAPIService::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf(str_replace('%%', '%', preg_replace('/%\d+\$/', '%', $text) ?? $text), $parameters)

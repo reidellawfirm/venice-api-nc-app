@@ -7,13 +7,13 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Controller;
+namespace OCA\VeniceApi\Controller;
 
 use Exception;
-use OCA\OpenAi\AuditLog\Operation;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AuditLog\Operation;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -34,7 +34,7 @@ class ServiceController extends Controller {
 		string $appName,
 		IRequest $request,
 		private ServicesService $servicesService,
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private IEventDispatcher $eventDispatcher,
 		private ?string $userId,
 	) {

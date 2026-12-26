@@ -7,12 +7,12 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Migration;
+namespace OCA\VeniceApi\Migration;
 
 use Closure;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\BackgroundJob\IJobList;
 use OCP\Config\IUserConfig;
 use OCP\DB\ISchemaWrapper;
@@ -157,7 +157,7 @@ class Version060000Date20260908120000 extends SimpleMigrationStep {
 		// The model lists are fetched on demand now, so the job that used to
 		// warm their cache is gone. This is outside the guard below because it
 		// also has to clean up after an upgrade that stopped halfway.
-		$this->jobList->remove('OCA\\OpenAi\\Cron\\RefreshModels');
+		$this->jobList->remove('OCA\\VeniceApi\\Cron\\RefreshModels');
 
 		if ($this->appConfig->getValueString(Application::APP_ID, ServicesService::SERVICES_CONFIG_KEY, '', lazy: true) !== '') {
 			// already migrated
@@ -424,7 +424,7 @@ class Version060000Date20260908120000 extends SimpleMigrationStep {
 	/**
 	 * Model names can contain characters that don't belong in an ID.
 	 *
-	 * Kept in step with {@see \OCA\OpenAi\TaskProcessing\ProviderIdentity::slugifyModel()}
+	 * Kept in step with {@see \OCA\VeniceApi\TaskProcessing\ProviderIdentity::slugifyModel()}
 	 * rather than calling it, so that this migration keeps producing the IDs
 	 * that were current when it ran, whatever the providers do later.
 	 */

@@ -7,10 +7,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\TaskProcessing;
+namespace OCA\VeniceApi\TaskProcessing;
 
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
 use OCP\IL10N;
 use OCP\TaskProcessing\EShapeType;
 use OCP\TaskProcessing\Exception\UserFacingProcessingException;
@@ -36,7 +36,7 @@ class TextToImageImprovedPromptProvider implements ISynchronousWatermarkingProvi
 		private TextToTextProvider $textToTextProvider,
 		private LoggerInterface $logger,
 		private IL10N $l10n,
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private ServiceConfig $service,
 	) {
 	}

@@ -7,10 +7,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
 use Generator;
-use OCA\OpenAi\AppInfo\Application;
+use OCA\VeniceApi\AppInfo\Application;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use OCP\IBinaryFinder;

@@ -3,22 +3,22 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<div id="openai_prefs" class="section">
+	<div id="venice_prefs" class="section">
 		<h2>
-			<OpenAiIcon class="icon" />
-			{{ t('integration_openai', 'OpenAI and LocalAI integration') }}
+			<VeniceIcon class="icon" />
+			{{ t('venice_api_nc_app', 'Venice AI integration') }}
 		</h2>
 		<div id="openai-content">
 			<NcNoteCard v-if="!state.assistant_enabled" type="warning">
-				{{ t('integration_openai', 'The Assistant app is not enabled. You need it to use the features provided by the OpenAI/LocalAI integration app.') }}
+				{{ t('venice_api_nc_app', 'The Assistant app is not enabled. You need it to use the features provided by the OpenAI/LocalAI integration app.') }}
 				<a class="external" :href="appSettingsAssistantUrl" target="_blank">
-					{{ t('integration_openai', 'Assistant app') }}
+					{{ t('venice_api_nc_app', 'Assistant app') }}
 				</a>
 			</NcNoteCard>
 
-			<h3>{{ t('integration_openai', 'Connected services') }}</h3>
+			<h3>{{ t('venice_api_nc_app', 'Connected services') }}</h3>
 			<NcNoteCard type="info">
-				{{ t('integration_openai', 'Connect as many OpenAI-compatible services as you need. For each of them, select the models you want to expose per modality: every selected model becomes a provider you can pick in the AI admin settings.') }}
+				{{ t('venice_api_nc_app', 'Connect as many OpenAI-compatible services as you need. For each of them, select the models you want to expose per modality: every selected model becomes a provider you can pick in the AI admin settings.') }}
 				<div class="services">
 					<a class="external" href="https://platform.openai.com/api-keys" target="_blank">OpenAI</a>
 					<a class="external" href="https://docs.ionos.com/cloud/ai/ai-model-hub" target="_blank">IONOS AI Model Hub</a>
@@ -31,10 +31,10 @@
 			</NcNoteCard>
 
 			<NcEmptyContent v-if="services.length === 0"
-				:name="t('integration_openai', 'No service connected yet')"
-				:description="t('integration_openai', 'Connect a service to expose its models as providers.')">
+				:name="t('venice_api_nc_app', 'No service connected yet')"
+				:description="t('venice_api_nc_app', 'Connect a service to expose its models as providers.')">
 				<template #icon>
-					<OpenAiIcon />
+					<VeniceIcon />
 				</template>
 			</NcEmptyContent>
 
@@ -54,18 +54,18 @@
 						<NcLoadingIcon v-if="adding" :size="20" />
 						<PlusIcon v-else :size="20" />
 					</template>
-					{{ t('integration_openai', 'Connect a service') }}
+					{{ t('venice_api_nc_app', 'Connect a service') }}
 				</NcButton>
 			</div>
 
-			<h3>{{ t('integration_openai', 'Usage limits') }}</h3>
+			<h3>{{ t('venice_api_nc_app', 'Usage limits') }}</h3>
 			<div class="line">
 				<QuotaPeriodPicker
 					v-model:value="state.quota_period"
 					@update:value="onInput()" />
 			</div>
 			<NcNoteCard type="info">
-				{{ t('integration_openai', 'The quota amounts themselves are configured per service. Quota rules override them for the service they apply to.') }}
+				{{ t('venice_api_nc_app', 'The quota amounts themselves are configured per service. Quota rules override them for the service they apply to.') }}
 			</NcNoteCard>
 			<div class="line">
 				<NcInputField
@@ -73,30 +73,30 @@
 					v-model="state.usage_storage_time"
 					class="input"
 					type="number"
-					:label="t('integration_openai', 'Time period (days) for usage storage')"
+					:label="t('venice_api_nc_app', 'Time period (days) for usage storage')"
 					@update:model-value="onInput()" />
 			</div>
 			<div class="line-gap">
 				<NcDateTimePickerNative
 					v-model="quotaUsage.start_date"
-					:label="t('integration_openai', 'Start date')" />
+					:label="t('venice_api_nc_app', 'Start date')" />
 				<NcDateTimePickerNative
 					v-model="quotaUsage.end_date"
-					:label="t('integration_openai', 'End date')" />
+					:label="t('venice_api_nc_app', 'End date')" />
 				<NcSelect
 					v-model="quotaUsage.quota_type"
 					:options="quotaTypes"
-					:input-label="t('integration_openai', 'Quota type')" />
+					:input-label="t('venice_api_nc_app', 'Quota type')" />
 				<NcSelect
 					v-model="quotaUsage.service"
 					:options="serviceOptions"
-					:input-label="t('integration_openai', 'Service')" />
+					:input-label="t('venice_api_nc_app', 'Service')" />
 				<NcButton :href="downloadQuotaUsageUrl" class="download-button">
-					{{ t('integration_openai', 'Download quota usage') }}
+					{{ t('venice_api_nc_app', 'Download quota usage') }}
 				</NcButton>
 			</div>
 
-			<h3>{{ t('integration_openai', 'Quota Rules') }}</h3>
+			<h3>{{ t('venice_api_nc_app', 'Quota Rules') }}</h3>
 			<QuotaRules :quota-info="quotaRuleTypes" :services="services" />
 		</div>
 	</div>
@@ -105,7 +105,7 @@
 <script>
 import PlusIcon from 'vue-material-design-icons/Plus.vue'
 
-import OpenAiIcon from './icons/OpenAiIcon.vue'
+import VeniceIcon from './icons/VeniceIcon.vue'
 import QuotaRules from './Rules/QuotaRules.vue'
 
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -129,7 +129,7 @@ export default {
 	name: 'AdminSettings',
 
 	components: {
-		OpenAiIcon,
+		VeniceIcon,
 		PlusIcon,
 		QuotaPeriodPicker,
 		QuotaRules,
@@ -144,16 +144,16 @@ export default {
 	},
 
 	data() {
-		const state = loadState('integration_openai', 'admin-config')
+		const state = loadState('venice_api_nc_app', 'admin-config')
 		return {
 			state,
-			services: loadState('integration_openai', 'services'),
+			services: loadState('venice_api_nc_app', 'services'),
 			/** Instance-wide usage per service, keyed by service ID */
 			usage: null,
 			adding: false,
 			appSettingsAssistantUrl: generateUrl('/settings/apps/integration/assistant'),
 			quotaUsage: {
-				quota_type: { id: 0, label: t('integration_openai', 'Text generation') },
+				quota_type: { id: 0, label: t('venice_api_nc_app', 'Text generation') },
 				service: null,
 				start_date: new Date(state.quota_start_date * 1000),
 				end_date: new Date(state.quota_end_date * 1000),
@@ -165,10 +165,10 @@ export default {
 		/** The quota types, in the order the backend numbers them */
 		quotaTypeDefinitions() {
 			return [
-				{ type: t('integration_openai', 'Text generation'), unit: t('integration_openai', 'tokens') },
-				{ type: t('integration_openai', 'Image generation'), unit: t('integration_openai', 'images') },
-				{ type: t('integration_openai', 'Audio transcription'), unit: t('integration_openai', 'seconds') },
-				{ type: t('integration_openai', 'Text to speech'), unit: t('integration_openai', 'characters') },
+				{ type: t('venice_api_nc_app', 'Text generation'), unit: t('venice_api_nc_app', 'tokens') },
+				{ type: t('venice_api_nc_app', 'Image generation'), unit: t('venice_api_nc_app', 'images') },
+				{ type: t('venice_api_nc_app', 'Audio transcription'), unit: t('venice_api_nc_app', 'seconds') },
+				{ type: t('venice_api_nc_app', 'Text to speech'), unit: t('venice_api_nc_app', 'characters') },
 			]
 		},
 		quotaTypes() {
@@ -180,12 +180,12 @@ export default {
 		},
 		serviceOptions() {
 			return [
-				{ id: null, label: t('integration_openai', 'All services') },
+				{ id: null, label: t('venice_api_nc_app', 'All services') },
 				...this.services.map(service => ({ id: service.id, label: service.display_name })),
 			]
 		},
 		downloadQuotaUsageUrl() {
-			const url = generateUrl('/apps/integration_openai/quota/download-usage?type={type}&startDate={startDate}&endDate={endDate}', {
+			const url = generateUrl('/apps/venice_api_nc_app/quota/download-usage?type={type}&startDate={startDate}&endDate={endDate}', {
 				type: this.quotaUsage.quota_type?.id ?? 0,
 				startDate: this.quotaUsage.start_date / 1000,
 				endDate: this.quotaUsage.end_date / 1000,
@@ -214,11 +214,11 @@ export default {
 		},
 		async loadUsage() {
 			try {
-				const response = await axios.get(generateUrl('/apps/integration_openai/admin-quota-info'))
+				const response = await axios.get(generateUrl('/apps/venice_api_nc_app/admin-quota-info'))
 				this.usage = Object.fromEntries((response.data ?? []).map(service => [service.id, service.quota_usage]))
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to load quota info')
+					t('venice_api_nc_app', 'Failed to load quota info')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)
@@ -237,7 +237,7 @@ export default {
 				await confirmPassword()
 				return true
 			} catch (error) {
-				showWarning(t('integration_openai', 'Password confirmation cancelled, nothing was changed'))
+				showWarning(t('venice_api_nc_app', 'Password confirmation cancelled, nothing was changed'))
 				console.debug('Password confirmation was dismissed', error)
 				return false
 			}
@@ -269,11 +269,11 @@ export default {
 		async addService() {
 			this.adding = true
 			try {
-				const response = await axios.post(generateUrl('/apps/integration_openai/services'))
+				const response = await axios.post(generateUrl('/apps/venice_api_nc_app/services'))
 				this.services.push(response.data)
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to add the service')
+					t('venice_api_nc_app', 'Failed to add the service')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)
@@ -283,7 +283,7 @@ export default {
 			}
 		},
 		async deleteService(service) {
-			if (!window.confirm(t('integration_openai', 'Remove {service}? The providers it exposes will stop working and its quota rules are deleted.', { service: service.display_name }))) {
+			if (!window.confirm(t('venice_api_nc_app', 'Remove {service}? The providers it exposes will stop working and its quota rules are deleted.', { service: service.display_name }))) {
 				return
 			}
 			if (!await this.confirmPasswordOrCancel()) {
@@ -291,12 +291,12 @@ export default {
 			}
 			try {
 				this.cancelPendingSaves(service.id)
-				await axios.delete(generateUrl('/apps/integration_openai/services/{id}', { id: service.id }))
+				await axios.delete(generateUrl('/apps/venice_api_nc_app/services/{id}', { id: service.id }))
 				this.services = this.services.filter(s => s.id !== service.id)
-				showSuccess(t('integration_openai', 'Service removed'))
+				showSuccess(t('venice_api_nc_app', 'Service removed'))
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to remove the service')
+					t('venice_api_nc_app', 'Failed to remove the service')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)
@@ -398,15 +398,15 @@ export default {
 
 			try {
 				const url = sensitive
-					? generateUrl('/apps/integration_openai/services/{id}/sensitive', { id: serviceId })
-					: generateUrl('/apps/integration_openai/services/{id}', { id: serviceId })
+					? generateUrl('/apps/venice_api_nc_app/services/{id}/sensitive', { id: serviceId })
+					: generateUrl('/apps/venice_api_nc_app/services/{id}', { id: serviceId })
 				const response = await axios.put(url, { values })
 				// the backend normalizes some values, so follow what it stored
 				this.applyToService(serviceId, this.withoutSecrets(response.data))
-				showSuccess(t('integration_openai', 'OpenAI admin options saved'))
+				showSuccess(t('venice_api_nc_app', 'OpenAI admin options saved'))
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to save OpenAI admin options')
+					t('venice_api_nc_app', 'Failed to save OpenAI admin options')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)
@@ -421,11 +421,11 @@ export default {
 		}, 2000),
 		async saveAdminConfig(values) {
 			try {
-				await axios.put(generateUrl('/apps/integration_openai/admin-config'), { values })
-				showSuccess(t('integration_openai', 'OpenAI admin options saved'))
+				await axios.put(generateUrl('/apps/venice_api_nc_app/admin-config'), { values })
+				showSuccess(t('venice_api_nc_app', 'OpenAI admin options saved'))
 			} catch (error) {
 				showError(
-					t('integration_openai', 'Failed to save OpenAI admin options')
+					t('venice_api_nc_app', 'Failed to save OpenAI admin options')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)
@@ -443,7 +443,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-#openai_prefs {
+#venice_prefs {
 	#openai-content {
 		margin-left: 40px;
 	}

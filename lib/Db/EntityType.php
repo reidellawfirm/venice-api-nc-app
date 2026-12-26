@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Db;
+namespace OCA\VeniceApi\Db;
 
 enum EntityType: int {
 	case USER = 0;

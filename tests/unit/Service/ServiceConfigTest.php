@@ -7,9 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Tests\Unit\Service;
+namespace OCA\VeniceApi\Tests\Unit\Service;
 
-use OCA\OpenAi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServiceConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

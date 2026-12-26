@@ -7,13 +7,13 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Service;
+namespace OCA\VeniceApi\Service;
 
 use Exception;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\AuditLog\Operation;
-use OCA\OpenAi\Db\QuotaRuleMapper;
-use OCA\OpenAi\Db\QuotaUserMapper;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\AuditLog\Operation;
+use OCA\VeniceApi\Db\QuotaRuleMapper;
+use OCA\VeniceApi\Db\QuotaUserMapper;
 use OCP\Config\IUserConfig;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -126,7 +126,7 @@ class ServicesService {
 		return $service;
 	}
 
-	public function hasOpenAiService(): bool {
+	public function hasVeniceService(): bool {
 		// This answers the public capabilities endpoint, so it reads the stored
 		// rows directly: going through getServices() would decrypt every
 		// secret of every service just to look at the URLs.

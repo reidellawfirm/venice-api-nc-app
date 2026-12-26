@@ -25,7 +25,7 @@
 
 <script>
 export default {
-	name: 'OpenAiIcon',
+	name: 'VeniceIcon',
 	props: {
 		title: {
 			type: String,

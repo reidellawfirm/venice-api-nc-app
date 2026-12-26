@@ -10,34 +10,34 @@
  * actual openAI/LocalAI api calls, but rather mocks them.
  */
 
-namespace OCA\OpenAi\Tests\Unit\Provider;
+namespace OCA\VeniceApi\Tests\Unit\Provider;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Db\QuotaUsageMapper;
-use OCA\OpenAi\Service\ChunkService;
-use OCA\OpenAi\Service\ContentChunkParserService;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\OpenAiFileService;
-use OCA\OpenAi\Service\OpenAiSettingsService;
-use OCA\OpenAi\Service\QuotaRuleService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
-use OCA\OpenAi\Service\StreamingService;
-use OCA\OpenAi\Service\TranslateService;
-use OCA\OpenAi\Service\WatermarkingService;
-use OCA\OpenAi\TaskProcessing\AudioToAudioTranslateProvider;
-use OCA\OpenAi\TaskProcessing\ChangeToneProvider;
-use OCA\OpenAi\TaskProcessing\EmojiProvider;
-use OCA\OpenAi\TaskProcessing\HeadlineProvider;
-use OCA\OpenAi\TaskProcessing\ImageToImageProvider;
-use OCA\OpenAi\TaskProcessing\MultimodalChatWithToolsProvider;
-use OCA\OpenAi\TaskProcessing\ProofreadProvider;
-use OCA\OpenAi\TaskProcessing\ReformatParagraphsProvider;
-use OCA\OpenAi\TaskProcessing\SummaryProvider;
-use OCA\OpenAi\TaskProcessing\TextToImageProvider;
-use OCA\OpenAi\TaskProcessing\TextToSpeechProvider;
-use OCA\OpenAi\TaskProcessing\TextToTextProvider;
-use OCA\OpenAi\TaskProcessing\TranslateProvider;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\Service\ChunkService;
+use OCA\VeniceApi\Service\ContentChunkParserService;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\VeniceFileService;
+use OCA\VeniceApi\Service\VeniceSettingsService;
+use OCA\VeniceApi\Service\QuotaRuleService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
+use OCA\VeniceApi\Service\StreamingService;
+use OCA\VeniceApi\Service\TranslateService;
+use OCA\VeniceApi\Service\WatermarkingService;
+use OCA\VeniceApi\TaskProcessing\AudioToAudioTranslateProvider;
+use OCA\VeniceApi\TaskProcessing\ChangeToneProvider;
+use OCA\VeniceApi\TaskProcessing\EmojiProvider;
+use OCA\VeniceApi\TaskProcessing\HeadlineProvider;
+use OCA\VeniceApi\TaskProcessing\ImageToImageProvider;
+use OCA\VeniceApi\TaskProcessing\MultimodalChatWithToolsProvider;
+use OCA\VeniceApi\TaskProcessing\ProofreadProvider;
+use OCA\VeniceApi\TaskProcessing\ReformatParagraphsProvider;
+use OCA\VeniceApi\TaskProcessing\SummaryProvider;
+use OCA\VeniceApi\TaskProcessing\TextToImageProvider;
+use OCA\VeniceApi\TaskProcessing\TextToSpeechProvider;
+use OCA\VeniceApi\TaskProcessing\TextToTextProvider;
+use OCA\VeniceApi\TaskProcessing\TranslateProvider;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -52,8 +52,8 @@ use Test\TestCase;
 use Test\Util\User\Dummy;
 
 #[Group('DB')]
-class OpenAiProviderTest extends TestCase {
-	public const APP_NAME = 'integration_openai';
+class VeniceProviderTest extends TestCase {
+	public const APP_NAME = 'venice_api_nc_app';
 	public const TEST_USER1 = 'testuser';
 	public const OPENAI_API_BASE = 'https://api.openai.com/v1/';
 	public const AUTHORIZATION_HEADER = 'Bearer This is a PHPUnit test API key';
@@ -62,8 +62,8 @@ class OpenAiProviderTest extends TestCase {
 	public const STT_MODEL = Application::DEFAULT_TRANSCRIPTION_MODEL_ID;
 	public const TTS_MODEL = Application::DEFAULT_SPEECH_MODEL_ID;
 
-	private OpenAiAPIService $openAiApiService;
-	private OpenAiSettingsService $openAiSettingsService;
+	private VeniceAPIService $openAiApiService;
+	private VeniceSettingsService $openAiSettingsService;
 	private ServicesService $servicesService;
 	/** The service all providers of this test belong to */
 	private ServiceConfig $service;
@@ -93,7 +93,7 @@ class OpenAiProviderTest extends TestCase {
 
 		$this->loginAsUser(self::TEST_USER1);
 
-		$this->openAiSettingsService = \OCP\Server::get(OpenAiSettingsService::class);
+		$this->openAiSettingsService = \OCP\Server::get(VeniceSettingsService::class);
 
 		$this->chunkService = \OCP\Server::get(ChunkService::class);
 		$this->contentChunkParserService = new ContentChunkParserService();
@@ -126,12 +126,12 @@ class OpenAiProviderTest extends TestCase {
 		$binaryFinder->method('findBinaryPath')->willReturn(false);
 		$config = $this->createMock(\OCP\IConfig::class);
 		$config->method('getSystemValueString')->willReturn('');
-		$audioTranscodingService = new \OCA\OpenAi\Service\AudioTranscodingService(
+		$audioTranscodingService = new \OCA\VeniceApi\Service\AudioTranscodingService(
 			$binaryFinder, $config, \OCP\Server::get(\OCP\ITempManager::class),
 			$this->createMock(\OCP\IL10N::class), $this->createMock(\Psr\Log\LoggerInterface::class),
 			$this->createMock(\OCP\IAppConfig::class),
 		);
-		$this->openAiApiService = new OpenAiAPIService(
+		$this->openAiApiService = new VeniceAPIService(
 			\OCP\Server::get(\Psr\Log\LoggerInterface::class),
 			$this->createMock(\OCP\IL10N::class),
 			\OCP\Server::get(IAppConfig::class),
@@ -140,7 +140,7 @@ class OpenAiProviderTest extends TestCase {
 			$this->openAiSettingsService,
 			$this->streamingService,
 			$this->contentChunkParserService,
-			new OpenAiFileService(
+			new VeniceFileService(
 				$this->createMock(\OCP\IL10N::class),
 				$this->rootFolder,
 				$this->createMock(\OCP\TaskProcessing\IManager::class),
@@ -1523,7 +1523,7 @@ TEXT;
 
 	/**
 	 * Mistral may return message.content as alternating text/reference chunks
-	 * instead of a plain string. See https://github.com/nextcloud/integration_openai/issues/408
+	 * instead of a plain string. See https://github.com/nextcloud/venice_api_nc_app/issues/408
 	 */
 	public function testCreateChatCompletionExtractsMistralTypedTextContent(): void {
 		$response = json_encode([

@@ -3,29 +3,29 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<div id="openai_prefs" class="section">
+	<div id="venice_prefs" class="section">
 		<h2>
-			<OpenAiIcon class="icon" />
-			{{ t('integration_openai', 'OpenAI and LocalAI integration') }}
+			<VeniceIcon class="icon" />
+			{{ t('venice_api_nc_app', 'Venice AI integration') }}
 		</h2>
 		<div id="openai-content">
 			<h4>
-				{{ t('integration_openai', 'Speech to Text Default Language') }}
+				{{ t('venice_api_nc_app', 'Speech to Text Default Language') }}
 			</h4>
 			<NcSelect
 				v-model="state.stt_language"
 				:options="languages"
-				:input-label="t('integration_openai', 'Default language')"
+				:input-label="t('venice_api_nc_app', 'Default language')"
 				@update:model-value="onInput()" />
 
 			<h4>
-				{{ t('integration_openai', 'Your own credentials') }}
+				{{ t('venice_api_nc_app', 'Your own credentials') }}
 			</h4>
 			<NcNoteCard v-if="services.length === 0" type="info">
-				{{ t('integration_openai', 'Your administrator has not connected any service yet.') }}
+				{{ t('venice_api_nc_app', 'Your administrator has not connected any service yet.') }}
 			</NcNoteCard>
 			<NcNoteCard v-else type="info">
-				{{ t('integration_openai', 'For each service, you can use your own credentials instead of the ones your administrator configured. Leave the fields empty to use theirs. Using your own credentials for a service lifts the usage quotas of that service.') }}
+				{{ t('venice_api_nc_app', 'For each service, you can use your own credentials instead of the ones your administrator configured. Leave the fields empty to use theirs. Using your own credentials for a service lifts the usage quotas of that service.') }}
 			</NcNoteCard>
 
 			<div v-for="service in services" :key="service.id" class="service">
@@ -40,7 +40,7 @@
 							class="input"
 							:readonly="readonly"
 							type="password"
-							:label="t('integration_openai', 'API key')"
+							:label="t('venice_api_nc_app', 'API key')"
 							:show-trailing-button="!!credentials[service.id].api_key"
 							@update:model-value="onSensitiveInput(service.id, { api_key: $event })"
 							@trailing-button-click="onSensitiveInput(service.id, { api_key: '' })"
@@ -51,7 +51,7 @@
 						</NcTextField>
 					</div>
 					<p v-if="service.is_using_openai" class="settings-hint">
-						{{ t('integration_openai', 'You can create an API key in your OpenAI account settings') }}:
+						{{ t('venice_api_nc_app', 'You can create an API key in your OpenAI account settings') }}:
 						&nbsp;
 						<a :href="apiKeyUrl" target="_blank" class="external">{{ apiKeyUrl }}</a>
 					</p>
@@ -63,7 +63,7 @@
 							:model-value="credentials[service.id].basic_user"
 							class="input"
 							:readonly="readonly"
-							:label="t('integration_openai', 'Basic Auth user')"
+							:label="t('venice_api_nc_app', 'Basic Auth user')"
 							@update:model-value="onSensitiveInput(service.id, { basic_user: $event })"
 							@focus="readonly = false">
 							<template #icon>
@@ -78,7 +78,7 @@
 							class="input"
 							type="password"
 							:readonly="readonly"
-							:label="t('integration_openai', 'Basic Auth password')"
+							:label="t('venice_api_nc_app', 'Basic Auth password')"
 							@update:model-value="onSensitiveInput(service.id, { basic_password: $event })"
 							@focus="readonly = false">
 							<template #icon>
@@ -91,27 +91,27 @@
 
 			<div v-if="quotaInfo !== null && quotaInfo.services.length > 0">
 				<h4>
-					{{ t('integration_openai', 'Usage quota info') }}
+					{{ t('venice_api_nc_app', 'Usage quota info') }}
 				</h4>
 				<NcNoteCard v-if="poolUsed" type="info">
-					{{ t('integration_openai', 'If you see a shared quota usage of 50% and a usage of 10% that means that you have used 10% of the total shared quota, and the sum of all other users affected by this quota is 40%.') }}
+					{{ t('venice_api_nc_app', 'If you see a shared quota usage of 50% and a usage of 10% that means that you have used 10% of the total shared quota, and the sum of all other users affected by this quota is 40%.') }}
 				</NcNoteCard>
 				<div v-for="service in quotaInfo.services" :key="service.id" class="service">
 					<h5 class="service__title">
 						{{ service.name }}
 					</h5>
 					<NcNoteCard v-if="service.has_own_credentials" type="success">
-						{{ t('integration_openai', 'You use your own credentials for this service, so no quota applies to you.') }}
+						{{ t('venice_api_nc_app', 'You use your own credentials for this service, so no quota applies to you.') }}
 					</NcNoteCard>
 					<table v-else class="quota-table">
 						<thead>
 							<tr>
 								<th width="120px">
-									{{ t('integration_openai', 'Quota type') }}
+									{{ t('venice_api_nc_app', 'Quota type') }}
 								</th>
-								<th>{{ t('integration_openai', 'Usage') }}</th>
+								<th>{{ t('venice_api_nc_app', 'Usage') }}</th>
 								<th v-if="poolUsed">
-									{{ t('integration_openai', 'Shared Usage') }}
+									{{ t('venice_api_nc_app', 'Shared Usage') }}
 								</th>
 							</tr>
 						</thead>
@@ -128,7 +128,7 @@
 									{{ quota.limit > 0 ? Math.round(quota.used_pool / quota.limit * 100) + ' %' : quota.used_pool + ' ' + quota.unit }}
 								</td>
 								<td v-else-if="poolUsed">
-									{{ t('integration_openai', 'Not Shared') }}
+									{{ t('venice_api_nc_app', 'Not Shared') }}
 								</td>
 							</tr>
 						</tbody>
@@ -146,7 +146,7 @@
 import AccountOutlineIcon from 'vue-material-design-icons/AccountOutline.vue'
 import KeyOutlineIcon from 'vue-material-design-icons/KeyOutline.vue'
 
-import OpenAiIcon from './icons/OpenAiIcon.vue'
+import VeniceIcon from './icons/VeniceIcon.vue'
 
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
@@ -169,7 +169,7 @@ export default {
 	components: {
 		AccountOutlineIcon,
 		KeyOutlineIcon,
-		OpenAiIcon,
+		VeniceIcon,
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
@@ -177,10 +177,10 @@ export default {
 
 	data() {
 		return {
-			state: loadState('integration_openai', 'config'),
-			languages: loadState('integration_openai', 'languages'),
-			services: loadState('integration_openai', 'services'),
-			credentials: loadState('integration_openai', 'user-credentials'),
+			state: loadState('venice_api_nc_app', 'config'),
+			languages: loadState('venice_api_nc_app', 'languages'),
+			services: loadState('venice_api_nc_app', 'services'),
+			credentials: loadState('venice_api_nc_app', 'user-credentials'),
 			// to prevent some browsers from filling fields with remembered passwords
 			readonly: true,
 			apiKeyUrl: 'https://platform.openai.com/account/api-keys',
@@ -191,11 +191,11 @@ export default {
 	computed: {
 		quotaRangeText() {
 			return this.quotaInfo?.period?.unit === 'month'
-				? t('integration_openai', 'This quota period is from {startDate} to {endDate}', {
+				? t('venice_api_nc_app', 'This quota period is from {startDate} to {endDate}', {
 					startDate: formatRelativeTime(this.quotaInfo.start * 1000),
 					endDate: formatRelativeTime(this.quotaInfo.end * 1000),
 				})
-				: n('integration_openai', 'The quota is kept over a floating period of the last %n day',
+				: n('venice_api_nc_app', 'The quota is kept over a floating period of the last %n day',
 					'The quota is kept over a floating period of the last %n days', this.quotaInfo.period.length)
 		},
 		poolUsed() {
@@ -253,7 +253,7 @@ export default {
 				await confirmPassword()
 				return true
 			} catch (error) {
-				showWarning(t('integration_openai', 'Password confirmation cancelled, nothing was changed'))
+				showWarning(t('venice_api_nc_app', 'Password confirmation cancelled, nothing was changed'))
 				console.debug('Password confirmation was dismissed', error)
 				return false
 			}
@@ -276,30 +276,30 @@ export default {
 			}
 
 			try {
-				const url = generateUrl('/apps/integration_openai/services/{id}/user-credentials', { id: serviceId })
+				const url = generateUrl('/apps/venice_api_nc_app/services/{id}/user-credentials', { id: serviceId })
 				await axios.put(url, { values })
-				showSuccess(t('integration_openai', 'OpenAI options saved'))
+				showSuccess(t('venice_api_nc_app', 'OpenAI options saved'))
 				this.loadQuotaInfo()
 			} catch (error) {
-				showError(t('integration_openai', 'Failed to save OpenAI options'))
+				showError(t('venice_api_nc_app', 'Failed to save OpenAI options'))
 				console.error(error)
 			}
 		},
 		async loadQuotaInfo() {
 			try {
-				const response = await axios.get(generateUrl('/apps/integration_openai/quota-info'))
+				const response = await axios.get(generateUrl('/apps/venice_api_nc_app/quota-info'))
 				this.quotaInfo = response.data
 			} catch (error) {
-				showError(t('integration_openai', 'Failed to load quota info'))
+				showError(t('venice_api_nc_app', 'Failed to load quota info'))
 				console.error(error)
 			}
 		},
 		async saveOptions(values) {
 			try {
-				await axios.put(generateUrl('/apps/integration_openai/config'), { values })
-				showSuccess(t('integration_openai', 'OpenAI options saved'))
+				await axios.put(generateUrl('/apps/venice_api_nc_app/config'), { values })
+				showSuccess(t('venice_api_nc_app', 'OpenAI options saved'))
 			} catch (error) {
-				showError(t('integration_openai', 'Failed to save OpenAI options'))
+				showError(t('venice_api_nc_app', 'Failed to save OpenAI options'))
 				console.error(error)
 			}
 		},
@@ -308,7 +308,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-#openai_prefs {
+#venice_prefs {
 	#openai-content {
 		margin-left: 40px;
 	}

@@ -7,15 +7,15 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\TaskProcessing;
+namespace OCA\VeniceApi\TaskProcessing;
 
 use Exception;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\FileFormatDetector;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\TranslateService;
-use OCA\OpenAi\Service\WatermarkingService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\FileFormatDetector;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\TranslateService;
+use OCA\VeniceApi\Service\WatermarkingService;
 use OCP\Files\File;
 use OCP\IL10N;
 use OCP\IUserManager;
@@ -44,7 +44,7 @@ class AudioToAudioTranslateProvider implements IProvider, ISynchronousOptionsAwa
 	use ProviderIdentity;
 
 	public function __construct(
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private TranslateService $translateService,
 		private WatermarkingService $watermarkingService,
 		private LoggerInterface $logger,

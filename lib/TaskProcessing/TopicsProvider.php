@@ -7,11 +7,11 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\TaskProcessing;
+namespace OCA\VeniceApi\TaskProcessing;
 
-use OCA\OpenAi\Service\ChunkService;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ChunkService;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\ServiceConfig;
 use OCP\IL10N;
 use OCP\TaskProcessing\EShapeType;
 use OCP\TaskProcessing\Exception\ProcessingException;
@@ -25,7 +25,7 @@ class TopicsProvider implements ISynchronousProvider {
 	use ProviderIdentity;
 
 	public function __construct(
-		private OpenAiAPIService $openAiAPIService,
+		private VeniceAPIService $openAiAPIService,
 		private IL10N $l,
 		private ChunkService $chunkService,
 		private LoggerInterface $logger,

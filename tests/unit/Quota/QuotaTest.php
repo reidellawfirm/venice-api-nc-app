@@ -9,21 +9,21 @@
  * and the notifications for when quota is exceeded
  */
 
-namespace OCA\OpenAi\Tests\Unit\Quota;
+namespace OCA\VeniceApi\Tests\Unit\Quota;
 
 use Exception;
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Db\EntityType;
-use OCA\OpenAi\Db\QuotaUsageMapper;
-use OCA\OpenAi\Service\AudioTranscodingService;
-use OCA\OpenAi\Service\ContentChunkParserService;
-use OCA\OpenAi\Service\OpenAiAPIService;
-use OCA\OpenAi\Service\OpenAiFileService;
-use OCA\OpenAi\Service\OpenAiSettingsService;
-use OCA\OpenAi\Service\QuotaRuleService;
-use OCA\OpenAi\Service\ServiceConfig;
-use OCA\OpenAi\Service\ServicesService;
-use OCA\OpenAi\Service\StreamingService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Db\EntityType;
+use OCA\VeniceApi\Db\QuotaUsageMapper;
+use OCA\VeniceApi\Service\AudioTranscodingService;
+use OCA\VeniceApi\Service\ContentChunkParserService;
+use OCA\VeniceApi\Service\VeniceAPIService;
+use OCA\VeniceApi\Service\VeniceFileService;
+use OCA\VeniceApi\Service\VeniceSettingsService;
+use OCA\VeniceApi\Service\QuotaRuleService;
+use OCA\VeniceApi\Service\ServiceConfig;
+use OCA\VeniceApi\Service\ServicesService;
+use OCA\VeniceApi\Service\StreamingService;
 use OCP\Files\File;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -42,12 +42,12 @@ use Throwable;
 
 #[Group('DB')]
 class QuotaTest extends TestCase {
-	public const APP_NAME = 'integration_openai';
+	public const APP_NAME = 'venice_api_nc_app';
 	public const TEST_USER1 = 'testuser1';
 	public const TEST_USER2 = 'testuser2';
 
-	private OpenAiAPIService $openAiApiService;
-	private OpenAiSettingsService $openAiSettingsService;
+	private VeniceAPIService $openAiApiService;
+	private VeniceSettingsService $openAiSettingsService;
 	/**
 	 * @var MockObject|IManager
 	 */
@@ -75,7 +75,7 @@ class QuotaTest extends TestCase {
 
 		$this->loginAsUser(self::TEST_USER1);
 
-		$this->openAiSettingsService = \OCP\Server::get(OpenAiSettingsService::class);
+		$this->openAiSettingsService = \OCP\Server::get(VeniceSettingsService::class);
 
 		$this->quotaUsageMapper = \OCP\Server::get(QuotaUsageMapper::class);
 
@@ -90,7 +90,7 @@ class QuotaTest extends TestCase {
 		$this->servicesService = \OCP\Server::get(ServicesService::class);
 		$this->service = $this->servicesService->addService(['name' => 'Quota test service']);
 
-		$this->openAiApiService = new OpenAiAPIService(
+		$this->openAiApiService = new VeniceAPIService(
 			\OCP\Server::get(LoggerInterface::class),
 			$this->createMock(IL10N::class),
 			\OCP\Server::get(IAppConfig::class),
@@ -102,7 +102,7 @@ class QuotaTest extends TestCase {
 				new ContentChunkParserService(),
 			),
 			new ContentChunkParserService(),
-			new OpenAiFileService(
+			new VeniceFileService(
 				$this->createMock(IL10N::class),
 				$this->createMock(\OCP\Files\IRootFolder::class),
 				$this->createMock(\OCP\TaskProcessing\IManager::class),

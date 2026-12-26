@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenAi\Tests\Unit\Service;
+namespace OCA\VeniceApi\Tests\Unit\Service;
 
-use OCA\OpenAi\Service\ContentChunkParserService;
+use OCA\VeniceApi\Service\ContentChunkParserService;
 use PHPUnit\Framework\TestCase;
 
 class ContentChunkParserServiceTest extends TestCase {

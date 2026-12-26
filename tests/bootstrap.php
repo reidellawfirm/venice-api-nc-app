@@ -24,4 +24,4 @@ if (!interface_exists(\OCP\TaskProcessing\ISynchronousOptionsAwareProvider::clas
 	require_once __DIR__ . '/stubs/ocp_task_processing_isynchronous_options_provider.php';
 }
 
-Server::get(IAppManager::class)->loadApp('integration_openai');
+Server::get(IAppManager::class)->loadApp('venice_api_nc_app');

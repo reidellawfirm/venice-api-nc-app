@@ -8,4 +8,4 @@ import PersonalSettings from './components/PersonalSettings.vue'
 
 const app = createApp(PersonalSettings)
 app.mixin({ methods: { t, n } })
-app.mount('#openai_prefs')
+app.mount('#venice_prefs')

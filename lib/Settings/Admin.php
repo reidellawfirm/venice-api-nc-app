@@ -5,12 +5,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Settings;
+namespace OCA\VeniceApi\Settings;
 
-use OCA\OpenAi\AppInfo\Application;
-use OCA\OpenAi\Service\OpenAiSettingsService;
-use OCA\OpenAi\Service\QuotaRuleService;
-use OCA\OpenAi\Service\ServicesService;
+use OCA\VeniceApi\AppInfo\Application;
+use OCA\VeniceApi\Service\VeniceSettingsService;
+use OCA\VeniceApi\Service\QuotaRuleService;
+use OCA\VeniceApi\Service\ServicesService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -19,7 +19,7 @@ use OCP\Settings\ISettings;
 class Admin implements ISettings {
 	public function __construct(
 		private IInitialState $initialStateService,
-		private OpenAiSettingsService $openAiSettingsService,
+		private VeniceSettingsService $openAiSettingsService,
 		private ServicesService $servicesService,
 		private QuotaRuleService $quotaRuleService,
 		private IAppManager $appManager,

@@ -5,10 +5,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Controller;
+namespace OCA\VeniceApi\Controller;
 
 use Exception;
-use OCA\OpenAi\Service\OpenAiSettingsService;
+use OCA\VeniceApi\Service\VeniceSettingsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -19,7 +19,7 @@ class ConfigController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private OpenAiSettingsService $openAiSettingsService,
+		private VeniceSettingsService $openAiSettingsService,
 		private ?string $userId,
 	) {
 		parent::__construct($appName, $request);

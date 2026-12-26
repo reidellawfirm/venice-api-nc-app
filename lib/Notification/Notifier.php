@@ -5,9 +5,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\OpenAi\Notification;
+namespace OCA\VeniceApi\Notification;
 
-use OCA\OpenAi\AppInfo\Application;
+use OCA\VeniceApi\AppInfo\Application;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
