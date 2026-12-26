@@ -51,7 +51,7 @@
 						</NcTextField>
 					</div>
 					<p v-if="service.is_using_openai" class="settings-hint">
-						{{ t('venice_api_nc_app', 'You can create an API key in your OpenAI account settings') }}:
+						{{ t('venice_api_nc_app', 'You can create an API key in your Venice account settings') }}:
 						&nbsp;
 						<a :href="apiKeyUrl" target="_blank" class="external">{{ apiKeyUrl }}</a>
 					</p>
@@ -183,7 +183,7 @@ export default {
 			credentials: loadState('venice_api_nc_app', 'user-credentials'),
 			// to prevent some browsers from filling fields with remembered passwords
 			readonly: true,
-			apiKeyUrl: 'https://platform.openai.com/account/api-keys',
+			apiKeyUrl: 'https://venice.ai/settings/api',
 			quotaInfo: null,
 		}
 	},
@@ -278,10 +278,10 @@ export default {
 			try {
 				const url = generateUrl('/apps/venice_api_nc_app/services/{id}/user-credentials', { id: serviceId })
 				await axios.put(url, { values })
-				showSuccess(t('venice_api_nc_app', 'OpenAI options saved'))
+				showSuccess(t('venice_api_nc_app', 'Venice AI options saved'))
 				this.loadQuotaInfo()
 			} catch (error) {
-				showError(t('venice_api_nc_app', 'Failed to save OpenAI options'))
+				showError(t('venice_api_nc_app', 'Failed to save Venice AI options'))
 				console.error(error)
 			}
 		},
@@ -297,9 +297,9 @@ export default {
 		async saveOptions(values) {
 			try {
 				await axios.put(generateUrl('/apps/venice_api_nc_app/config'), { values })
-				showSuccess(t('venice_api_nc_app', 'OpenAI options saved'))
+				showSuccess(t('venice_api_nc_app', 'Venice AI options saved'))
 			} catch (error) {
-				showError(t('venice_api_nc_app', 'Failed to save OpenAI options'))
+				showError(t('venice_api_nc_app', 'Failed to save Venice AI options'))
 				console.error(error)
 			}
 		},

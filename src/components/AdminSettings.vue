@@ -10,23 +10,18 @@
 		</h2>
 		<div id="openai-content">
 			<NcNoteCard v-if="!state.assistant_enabled" type="warning">
-				{{ t('venice_api_nc_app', 'The Assistant app is not enabled. You need it to use the features provided by the OpenAI/LocalAI integration app.') }}
+				{{ t('venice_api_nc_app', 'The Assistant app is not enabled. You need it to use the Venice AI integration features.') }}
 				<a class="external" :href="appSettingsAssistantUrl" target="_blank">
 					{{ t('venice_api_nc_app', 'Assistant app') }}
 				</a>
 			</NcNoteCard>
 
-			<h3>{{ t('venice_api_nc_app', 'Connected services') }}</h3>
+			<h3>{{ t('venice_api_nc_app', 'Venice AI service') }}</h3>
 			<NcNoteCard type="info">
-				{{ t('venice_api_nc_app', 'Connect as many OpenAI-compatible services as you need. For each of them, select the models you want to expose per modality: every selected model becomes a provider you can pick in the AI admin settings.') }}
+				{{ t('venice_api_nc_app', 'Connect your Venice AI account and pick the models you want to expose per modality: every selected model becomes a provider you can pick in the AI admin settings.') }}
 				<div class="services">
-					<a class="external" href="https://platform.openai.com/api-keys" target="_blank">OpenAI</a>
-					<a class="external" href="https://docs.ionos.com/cloud/ai/ai-model-hub" target="_blank">IONOS AI Model Hub</a>
-					<a class="external" href="https://console.groq.com" target="_blank">Groqcloud</a>
-					<a class="external" href="https://localai.io/" target="_blank">LocalAI</a>
-					<a class="external" href="https://ollama.com/" target="_blank">Ollama</a>
-					<a class="external" href="https://mistral.ai" target="_blank">MistralAI</a>
-					<a class="external" href="https://www.plusserver.com/en/ai-platform/" target="_blank">Plusserver</a>
+					<a class="external" href="https://venice.ai" target="_blank">Venice AI</a>
+					<a class="external" href="https://docs.venice.ai" target="_blank">Venice API documentation</a>
 				</div>
 			</NcNoteCard>
 
@@ -403,10 +398,10 @@ export default {
 				const response = await axios.put(url, { values })
 				// the backend normalizes some values, so follow what it stored
 				this.applyToService(serviceId, this.withoutSecrets(response.data))
-				showSuccess(t('venice_api_nc_app', 'OpenAI admin options saved'))
+				showSuccess(t('venice_api_nc_app', 'Venice AI admin options saved'))
 			} catch (error) {
 				showError(
-					t('venice_api_nc_app', 'Failed to save OpenAI admin options')
+					t('venice_api_nc_app', 'Failed to save Venice AI admin options')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)
@@ -422,10 +417,10 @@ export default {
 		async saveAdminConfig(values) {
 			try {
 				await axios.put(generateUrl('/apps/venice_api_nc_app/admin-config'), { values })
-				showSuccess(t('venice_api_nc_app', 'OpenAI admin options saved'))
+				showSuccess(t('venice_api_nc_app', 'Venice AI admin options saved'))
 			} catch (error) {
 				showError(
-					t('venice_api_nc_app', 'Failed to save OpenAI admin options')
+					t('venice_api_nc_app', 'Failed to save Venice AI admin options')
 					+ ': ' + this.reduceStars(error.response?.data?.error),
 					{ timeout: 10000 },
 				)

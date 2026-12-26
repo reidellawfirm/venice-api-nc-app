@@ -254,7 +254,7 @@ class VeniceSettingsService {
 		if (isset($adminConfig['usage_storage_time'])) {
 			$this->setUsageStorageTime($adminConfig['usage_storage_time']);
 		}
-		$this->eventDispatcher->dispatchTyped(Operation::AdminConfigUpdated->event('OpenAI admin settings were changed: %s', [
+		$this->eventDispatcher->dispatchTyped(Operation::AdminConfigUpdated->event('Venice AI admin settings were changed: %s', [
 			'changedKeys' => implode(', ', array_keys($adminConfig)),
 		]));
 	}

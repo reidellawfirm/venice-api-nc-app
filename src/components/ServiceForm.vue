@@ -41,7 +41,7 @@
 					</template>
 				</NcTextField>
 				<NcButton variant="tertiary"
-					:title="t('venice_api_nc_app', 'Leave empty to use {openaiApiUrl}', { openaiApiUrl: 'https://api.openai.com/v1' })">
+					:title="t('venice_api_nc_app', 'Venice API base URL is fixed to {veniceApiUrl}', { veniceApiUrl: 'https://api.venice.ai/api/v1' })">
 					<template #icon>
 						<HelpCircleOutlineIcon />
 					</template>
@@ -58,7 +58,7 @@
 					:model-value="service.name"
 					class="input"
 					:label="t('venice_api_nc_app', 'Service name (optional)')"
-					:placeholder="t('venice_api_nc_app', 'Example: LocalAI of university ABC')"
+					:placeholder="t('venice_api_nc_app', 'Example: My Venice account')"
 					:show-trailing-button="!!service.name"
 					@update:model-value="onInput({ name: $event })"
 					@trailing-button-click="onInput({ name: '' })" />
@@ -111,7 +111,7 @@
 					class="input"
 					type="password"
 					:readonly="readonly"
-					:label="t('venice_api_nc_app', 'API key (mandatory with OpenAI)')"
+					:label="t('venice_api_nc_app', 'Venice API key (required)')"
 					:show-trailing-button="!!service.api_key"
 					@update:model-value="onSensitiveInput({ api_key: $event })"
 					@trailing-button-click="onSensitiveInput({ api_key: '' })"
