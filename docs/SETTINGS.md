@@ -40,6 +40,11 @@ Editable from the admin settings, validated by `ServiceConfig::PROPERTY_TYPES`:
 | `tts_voices`, `default_tts_voice` | Voices offered by the TTS provider (Venice defaults: `af_bella`, `af_heart`, `af_nicole`, `am_adam`, `am_michael`, `bf_emma`) |
 | `default_image_size` | `<width>x<height>` sent to image generation (default `1024x1024`) |
 | `quotas` | Per quota type: text, image, transcription, speech (0 = unlimited) |
+| `venice_web_search` | `off` (default) / `auto` / `on` — sent as `venice_parameters.enable_web_search` |
+| `venice_x_search` | boolean — sent as `venice_parameters.enable_x_search` |
+| `venice_web_scraping` | boolean — sent as `venice_parameters.enable_web_scraping` |
+| `venice_include_system_prompt` | boolean (default true) — when false sends `venice_parameters.include_venice_system_prompt: false` |
+| `reasoning_effort` | `''` (model default) or `none`/`minimal`/`low`/`medium`/`high`/`xhigh`/`max` — sent as `reasoning_effort` |
 
 ## Quota rules
 
