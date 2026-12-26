@@ -204,7 +204,7 @@ class VeniceFileService {
 		}
 		if ($service->isUsingOpenAi() && !in_array($fileType, self::VALID_IMAGE_MIME_TYPES, true)) {
 			throw new UserFacingProcessingException(
-				'Invalid input file type for OpenAI ' . $fileType,
+				'Invalid input file type for Venice AI ' . $fileType,
 				0,
 				null,
 				$this->l10n->t('Invalid input file type "%1$s".', [$fileType]),
@@ -275,7 +275,7 @@ class VeniceFileService {
 
 		if (!array_key_exists($fileType, self::SUPPORTED_INPUT_AUDIO_FORMATS)) {
 			throw new UserFacingProcessingException(
-				'Invalid input file type for OpenAI ' . $fileType,
+				'Invalid input file type for Venice AI ' . $fileType,
 				0,
 				null,
 				$this->l10n->t('Invalid input file type "%1$s".', [$fileType]),

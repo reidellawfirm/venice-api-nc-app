@@ -110,8 +110,8 @@ class AudioToTextProvider implements ISynchronousProvider {
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			$this->logger->warning('OpenAI\'s Whisper transcription failed with: ' . $e->getMessage(), ['exception' => $e]);
-			throw new ProcessingException('OpenAI\'s Whisper transcription failed with: ' . $e->getMessage());
+			$this->logger->warning('Venice AI transcription failed with: ' . $e->getMessage(), ['exception' => $e]);
+			throw new ProcessingException('Venice AI transcription failed with: ' . $e->getMessage());
 		}
 	}
 }

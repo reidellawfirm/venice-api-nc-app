@@ -175,7 +175,7 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 			$mimeType = $inputFile->getMimeType();
 			if (!in_array($mimeType, self::VALID_IMAGE_MIME_TYPES, true)) {
 				throw new UserFacingProcessingException(
-					'Invalid input file type for OpenAI ' . $mimeType,
+					'Invalid input file type for Venice AI ' . $mimeType,
 					0,
 					null,
 					$this->l->t('Invalid input file type "%1$s".', [$mimeType]),

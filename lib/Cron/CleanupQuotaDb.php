@@ -28,7 +28,7 @@ class CleanupQuotaDb extends TimedJob {
 	}
 
 	protected function run($argument) {
-		$this->logger->debug('Run cleanup job for OpenAI quota db');
+		$this->logger->debug('Run cleanup job for Venice AI quota db');
 		$quota = $this->openAiSettingsService->getQuotaPeriod();
 		$quotaDays = $quota['length'];
 		if ($quota['unit'] == 'month') {
