@@ -415,7 +415,11 @@ class VeniceAPIService {
 		if ($modelParam !== null) {
 			$params['model'] = $modelParam;
 		}
-		$params['prompt'] = $prompt;
+		// Venice does not implement the legacy /completions endpoint (HTTP 404),
+		// so single-prompt completions are sent as a one-message chat request.
+		$params['messages'] = [
+			['role' => 'user', 'content' => $prompt],
+		];
 		$params['max_tokens'] = $maxTokens;
 		$params['n'] = $n;
 		if ($userId !== null) {
@@ -434,7 +438,7 @@ class VeniceAPIService {
 			unset($params['n']);
 		}
 
-		$response = $this->request($userId, $service, 'completions', $params, 'POST');
+		$response = $this->request($userId, $service, 'chat/completions', $params, 'POST');
 
 		if (!isset($response['choices'])) {
 			$this->logger->warning('Text generation error: ' . json_encode($response));
@@ -452,11 +456,15 @@ class VeniceAPIService {
 		$completions = [];
 
 		foreach ($response['choices'] as $choice) {
-			if (!isset($choice['text']) || !is_string($choice['text'])) {
-				$this->logger->debug('Text generation yielded empty or invalid response: ' . json_encode($choice));
+			if (isset($choice['message']['content']) && is_string($choice['message']['content'])) {
+				$completions[] = $choice['message']['content'];
 				continue;
 			}
-			$completions[] = $choice['text'];
+			if (isset($choice['text']) && is_string($choice['text'])) {
+				$completions[] = $choice['text'];
+				continue;
+			}
+			$this->logger->debug('Text generation yielded empty or invalid response: ' . json_encode($choice));
 		}
 
 		return $completions;
