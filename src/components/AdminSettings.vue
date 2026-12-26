@@ -25,33 +25,14 @@
 				</div>
 			</NcNoteCard>
 
-			<NcEmptyContent v-if="services.length === 0"
-				:name="t('venice_api_nc_app', 'No service connected yet')"
-				:description="t('venice_api_nc_app', 'Connect a service to expose its models as providers.')">
-				<template #icon>
-					<VeniceIcon />
-				</template>
-			</NcEmptyContent>
-
-			<ServiceForm v-for="service in services"
+			<ServiceForm v-if="service"
 				:key="service.id"
 				:service="service"
 				:usage="usageOf(service.id)"
-				:initially-expanded="services.length === 1"
+				:initially-expanded="true"
 				@save="values => saveService(service.id, values, false)"
 				@save-sensitive="values => saveService(service.id, values, true)"
-				@detected="values => applyToService(service.id, values)"
-				@delete="deleteService(service)" />
-
-			<div class="line">
-				<NcButton variant="primary" :disabled="adding" @click="addService">
-					<template #icon>
-						<NcLoadingIcon v-if="adding" :size="20" />
-						<PlusIcon v-else :size="20" />
-					</template>
-					{{ t('venice_api_nc_app', 'Connect a service') }}
-				</NcButton>
-			</div>
+				@detected="values => applyToService(service.id, values)" />
 
 			<h3>{{ t('venice_api_nc_app', 'Usage limits') }}</h3>
 			<div class="line">
@@ -98,16 +79,13 @@
 </template>
 
 <script>
-import PlusIcon from 'vue-material-design-icons/Plus.vue'
 
 import VeniceIcon from './icons/VeniceIcon.vue'
 import QuotaRules from './Rules/QuotaRules.vue'
 
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
-import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcInputField from '@nextcloud/vue/components/NcInputField'
-import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 
@@ -125,15 +103,12 @@ export default {
 
 	components: {
 		VeniceIcon,
-		PlusIcon,
 		QuotaPeriodPicker,
 		QuotaRules,
 		ServiceForm,
 		NcButton,
 		NcDateTimePickerNative,
-		NcEmptyContent,
 		NcInputField,
-		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
 	},
@@ -145,7 +120,6 @@ export default {
 			services: loadState('venice_api_nc_app', 'services'),
 			/** Instance-wide usage per service, keyed by service ID */
 			usage: null,
-			adding: false,
 			appSettingsAssistantUrl: generateUrl('/settings/apps/integration/assistant'),
 			quotaUsage: {
 				quota_type: { id: 0, label: t('venice_api_nc_app', 'Text generation') },
@@ -157,6 +131,10 @@ export default {
 	},
 
 	computed: {
+		/** The single Venice service, created on demand by the backend */
+		service() {
+			return this.services[0] ?? null
+		},
 		/** The quota types, in the order the backend numbers them */
 		quotaTypeDefinitions() {
 			return [
@@ -261,43 +239,6 @@ export default {
 			delete values.basic_password
 			return values
 		},
-		async addService() {
-			this.adding = true
-			try {
-				const response = await axios.post(generateUrl('/apps/venice_api_nc_app/services'))
-				this.services.push(response.data)
-			} catch (error) {
-				showError(
-					t('venice_api_nc_app', 'Failed to add the service')
-					+ ': ' + this.reduceStars(error.response?.data?.error),
-					{ timeout: 10000 },
-				)
-				console.error(error)
-			} finally {
-				this.adding = false
-			}
-		},
-		async deleteService(service) {
-			if (!window.confirm(t('venice_api_nc_app', 'Remove {service}? The providers it exposes will stop working and its quota rules are deleted.', { service: service.display_name }))) {
-				return
-			}
-			if (!await this.confirmPasswordOrCancel()) {
-				return
-			}
-			try {
-				this.cancelPendingSaves(service.id)
-				await axios.delete(generateUrl('/apps/venice_api_nc_app/services/{id}', { id: service.id }))
-				this.services = this.services.filter(s => s.id !== service.id)
-				showSuccess(t('venice_api_nc_app', 'Service removed'))
-			} catch (error) {
-				showError(
-					t('venice_api_nc_app', 'Failed to remove the service')
-					+ ': ' + this.reduceStars(error.response?.data?.error),
-					{ timeout: 10000 },
-				)
-				console.error(error)
-			}
-		},
 		/**
 		 * Apply the change locally right away and save it, so typing stays
 		 * responsive while the debounced request is pending.
@@ -385,6 +326,11 @@ export default {
 					stt_models: service.stt_models,
 					tts_models: service.tts_models,
 					quotas: service.quotas,
+					venice_web_search: service.venice_web_search ?? 'off',
+					venice_x_search: !!service.venice_x_search,
+					venice_web_scraping: !!service.venice_web_scraping,
+					venice_include_system_prompt: service.venice_include_system_prompt ?? true,
+					reasoning_effort: service.reasoning_effort ?? '',
 				}
 
 			if (sensitive && !await this.confirmPasswordOrCancel()) {

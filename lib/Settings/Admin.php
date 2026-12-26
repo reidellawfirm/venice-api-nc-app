@@ -35,6 +35,9 @@ class Admin implements ISettings {
 		$adminConfig['quota_start_date'] = $this->openAiSettingsService->getQuotaStart();
 		$adminConfig['quota_end_date'] = $this->openAiSettingsService->getQuotaEnd();
 		$this->initialStateService->provideInitialState('admin-config', $adminConfig);
+		// Venice is the only supported provider: make sure the single service
+		// record exists so the settings form always has something to edit.
+		$this->servicesService->ensureVeniceService();
 		$this->initialStateService->provideInitialState('services', $this->servicesService->getServicesForFrontend());
 		$this->initialStateService->provideInitialState('rules', $this->quotaRuleService->getRules());
 		return new TemplateResponse(Application::APP_ID, 'adminSettings');

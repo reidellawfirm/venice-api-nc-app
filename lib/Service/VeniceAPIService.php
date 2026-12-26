@@ -817,6 +817,31 @@ class VeniceAPIService {
 		if ($extraParams !== null) {
 			$params = array_merge($extraParams, $params);
 		}
+
+		// Venice-only request options configured in the admin settings
+		$veniceParameters = [];
+		$webSearch = $service->getVeniceWebSearch();
+		if ($webSearch !== 'off') {
+			$veniceParameters['enable_web_search'] = $webSearch;
+		}
+		if ($service->getVeniceXSearch()) {
+			$veniceParameters['enable_x_search'] = true;
+		}
+		if ($service->getVeniceWebScraping()) {
+			$veniceParameters['enable_web_scraping'] = true;
+		}
+		if (!$service->getVeniceIncludeSystemPrompt()) {
+			$veniceParameters['include_venice_system_prompt'] = false;
+		}
+		if ($veniceParameters !== []) {
+			$existing = is_array($params['venice_parameters'] ?? null) ? $params['venice_parameters'] : [];
+			$params['venice_parameters'] = array_merge($existing, $veniceParameters);
+		}
+		$reasoningEffort = $service->getReasoningEffort();
+		if ($reasoningEffort !== '') {
+			$params['reasoning_effort'] = $reasoningEffort;
+		}
+
 		// 1 is the API default, and some models reject an explicit n
 		if ($n === 1) {
 			unset($params['n']);

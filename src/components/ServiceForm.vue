@@ -17,44 +17,13 @@
 			<span class="service__summary">
 				{{ summary }}
 			</span>
-			<NcButton variant="tertiary" :aria-label="t('venice_api_nc_app', 'Remove this service')" @click="$emit('delete')">
-				<template #icon>
-					<DeleteOutlineIcon :size="20" />
-				</template>
-			</NcButton>
 		</div>
 
 		<div v-show="expanded" class="service__body">
 			<!-- Connection -->
 			<div class="line">
 				<NcTextField
-					:id="'openai-url-' + service.id"
-					:model-value="service.url"
-					class="input"
-					:label="t('venice_api_nc_app', 'Service URL')"
-					:placeholder="t('venice_api_nc_app', 'Example: {example}', { example: 'http://localhost:8080/v1' })"
-					:show-trailing-button="!!service.url"
-					@update:model-value="onSensitiveInput({ url: $event })"
-					@trailing-button-click="onSensitiveInput({ url: '' })">
-					<template #icon>
-						<EarthIcon :size="20" />
-					</template>
-				</NcTextField>
-				<NcButton variant="tertiary"
-					:title="t('venice_api_nc_app', 'Venice API base URL is fixed to {veniceApiUrl}', { veniceApiUrl: 'https://api.venice.ai/api/v1' })">
-					<template #icon>
-						<HelpCircleOutlineIcon />
-					</template>
-				</NcButton>
-			</div>
-			<NcNoteCard type="info">
-				{{ t('venice_api_nc_app', 'With the current configuration, the target URL used to get the models is:') }}
-				<br>
-				<strong>{{ service.model_endpoint_url }}</strong>
-			</NcNoteCard>
-			<div class="line">
-				<NcTextField
-					:id="'openai-service-name-' + service.id"
+					:id="'venice-service-name-' + service.id"
 					:model-value="service.name"
 					class="input"
 					:label="t('venice_api_nc_app', 'Service name (optional)')"
@@ -81,32 +50,9 @@
 
 			<!-- Authentication -->
 			<h4>{{ t('venice_api_nc_app', 'Authentication') }}</h4>
-			<div v-show="service.url !== ''" class="line column">
-				<label>{{ t('venice_api_nc_app', 'Authentication method') }}</label>
-				<div class="radios">
-					<NcCheckboxRadioSwitch
-						:button-variant="true"
-						:model-value="!service.use_basic_auth"
-						type="radio"
-						button-variant-grouped="horizontal"
-						:name="'auth_method_' + service.id"
-						@update:model-value="onInput({ use_basic_auth: false })">
-						{{ t('venice_api_nc_app', 'API key') }}
-					</NcCheckboxRadioSwitch>
-					<NcCheckboxRadioSwitch
-						:button-variant="true"
-						:model-value="service.use_basic_auth"
-						type="radio"
-						button-variant-grouped="horizontal"
-						:name="'auth_method_' + service.id"
-						@update:model-value="onInput({ use_basic_auth: true })">
-						{{ t('venice_api_nc_app', 'Basic Authentication') }}
-					</NcCheckboxRadioSwitch>
-				</div>
-			</div>
-			<div v-show="service.url === '' || !service.use_basic_auth" class="line">
+			<div class="line">
 				<NcTextField
-					:id="'openai-api-key-' + service.id"
+					:id="'venice-api-key-' + service.id"
 					:model-value="service.api_key"
 					class="input"
 					type="password"
@@ -120,37 +66,12 @@
 						<KeyOutlineIcon :size="20" />
 					</template>
 				</NcTextField>
-			</div>
-			<div v-show="service.url !== '' && service.use_basic_auth">
-				<div class="line">
-					<NcTextField
-						:id="'openai-basic-user-' + service.id"
-						:model-value="service.basic_user"
-						class="input"
-						:readonly="readonly"
-						:label="t('venice_api_nc_app', 'Basic Auth user')"
-						@update:model-value="onSensitiveInput({ basic_user: $event })"
-						@focus="readonly = false">
-						<template #icon>
-							<AccountOutlineIcon :size="20" />
-						</template>
-					</NcTextField>
-				</div>
-				<div class="line">
-					<NcTextField
-						:id="'openai-basic-password-' + service.id"
-						:model-value="service.basic_password"
-						class="input"
-						type="password"
-						:readonly="readonly"
-						:label="t('venice_api_nc_app', 'Basic Auth password')"
-						@update:model-value="onSensitiveInput({ basic_password: $event })"
-						@focus="readonly = false">
-						<template #icon>
-							<KeyOutlineIcon :size="20" />
-						</template>
-					</NcTextField>
-				</div>
+				<NcButton variant="tertiary"
+					:title="t('venice_api_nc_app', 'Create an API key in your Venice account settings')">
+					<template #icon>
+						<HelpCircleOutlineIcon />
+					</template>
+				</NcButton>
 			</div>
 
 			<!-- Models per modality -->
@@ -186,36 +107,60 @@
 					<ModelSelector
 						:model-value="service[modality.key + '_models']"
 						:options="modelOptions"
+						:model-metadata="modelMetadata"
 						:loading="loadingModels"
 						:label="modality.selectorLabel"
 						@update:model-value="onInput({ [modality.key + '_models']: $event })" />
 
 					<!-- Text options -->
 					<template v-if="modality.key === 'text'">
-						<div class="line column">
-							<label>{{ t('venice_api_nc_app', 'Text completion endpoint') }}</label>
-							<div class="radios">
-								<NcCheckboxRadioSwitch
-									:button-variant="true"
-									:model-value="!service.chat_endpoint_enabled"
-									type="radio"
-									button-variant-grouped="horizontal"
-									:name="'endpoint_' + service.id"
-									:disabled="service.is_using_openai"
-									@update:model-value="onInput({ chat_endpoint_enabled: false })">
-									{{ t('venice_api_nc_app', 'Completions') }}
-								</NcCheckboxRadioSwitch>
-								<NcCheckboxRadioSwitch
-									:button-variant="true"
-									:model-value="service.chat_endpoint_enabled"
-									type="radio"
-									button-variant-grouped="horizontal"
-									:name="'endpoint_' + service.id"
-									:disabled="service.is_using_openai"
-									@update:model-value="onInput({ chat_endpoint_enabled: true })">
-									{{ t('venice_api_nc_app', 'Chat completions') }}
-								</NcCheckboxRadioSwitch>
-							</div>
+						<h5>{{ t('venice_api_nc_app', 'Venice options') }}</h5>
+						<NcNoteCard type="info">
+							{{ t('venice_api_nc_app', 'These options are sent to Venice as venice_parameters. They apply to every chat request of this service.') }}
+						</NcNoteCard>
+						<div class="line">
+							<NcSelect
+								:model-value="webSearchOption"
+								:options="webSearchOptions"
+								:input-label="t('venice_api_nc_app', 'Web search')"
+								@update:model-value="onWebSearchChange" />
+							<NcButton variant="tertiary"
+								:title="t('venice_api_nc_app', 'Let the models search the web for fresh information. Auto lets the model decide; On always searches when the model supports it.')">
+								<template #icon>
+									<HelpCircleOutlineIcon />
+								</template>
+							</NcButton>
+						</div>
+						<NcCheckboxRadioSwitch
+							:model-value="service.venice_x_search"
+							type="switch"
+							@update:model-value="onInput({ venice_x_search: $event })">
+							{{ t('venice_api_nc_app', 'X (Twitter) search') }}
+						</NcCheckboxRadioSwitch>
+						<NcCheckboxRadioSwitch
+							:model-value="service.venice_web_scraping"
+							type="switch"
+							@update:model-value="onInput({ venice_web_scraping: $event })">
+							{{ t('venice_api_nc_app', 'Web scraping') }}
+						</NcCheckboxRadioSwitch>
+						<NcCheckboxRadioSwitch
+							:model-value="service.venice_include_system_prompt"
+							type="switch"
+							@update:model-value="onInput({ venice_include_system_prompt: $event })">
+							{{ t('venice_api_nc_app', 'Include the Venice system prompt') }}
+						</NcCheckboxRadioSwitch>
+						<div class="line">
+							<NcSelect
+								:model-value="reasoningEffortOption"
+								:options="reasoningEffortOptions"
+								:input-label="t('venice_api_nc_app', 'Reasoning effort')"
+								@update:model-value="onReasoningEffortChange" />
+							<NcButton variant="tertiary"
+								:title="t('venice_api_nc_app', 'Only sent to models that support a reasoning effort level. Leave at the model default unless you need to override it.')">
+								<template #icon>
+									<HelpCircleOutlineIcon />
+								</template>
+							</NcButton>
 						</div>
 						<div class="line">
 							<NcTextField
@@ -427,10 +372,7 @@
 </template>
 
 <script>
-import AccountOutlineIcon from 'vue-material-design-icons/AccountOutline.vue'
 import AutoFixIcon from 'vue-material-design-icons/AutoFix.vue'
-import DeleteOutlineIcon from 'vue-material-design-icons/DeleteOutline.vue'
-import EarthIcon from 'vue-material-design-icons/Earth.vue'
 import HelpCircleOutlineIcon from 'vue-material-design-icons/HelpCircleOutline.vue'
 import KeyOutlineIcon from 'vue-material-design-icons/KeyOutline.vue'
 import RefreshIcon from 'vue-material-design-icons/Refresh.vue'
@@ -456,10 +398,7 @@ export default {
 
 	components: {
 		ModelSelector,
-		AccountOutlineIcon,
 		AutoFixIcon,
-		DeleteOutlineIcon,
-		EarthIcon,
 		HelpCircleOutlineIcon,
 		KeyOutlineIcon,
 		RefreshIcon,
@@ -506,6 +445,8 @@ export default {
 			// to prevent some browsers from filling fields with remembered passwords
 			readonly: true,
 			models: null,
+			// Capabilities/pricing of the listed models, keyed by model id
+			modelMetadata: {},
 			loadingModels: false,
 			// so that expanding a service again does not re-query the service
 			modelsLoaded: false,
@@ -516,6 +457,32 @@ export default {
 	},
 
 	computed: {
+		webSearchOptions() {
+			return [
+				{ value: 'off', label: t('venice_api_nc_app', 'Off') },
+				{ value: 'auto', label: t('venice_api_nc_app', 'Auto (model decides)') },
+				{ value: 'on', label: t('venice_api_nc_app', 'On') },
+			]
+		},
+		webSearchOption() {
+			const value = this.service.venice_web_search ?? 'off'
+			return this.webSearchOptions.find(option => option.value === value) ?? this.webSearchOptions[0]
+		},
+		reasoningEffortOptions() {
+			return [
+				{ value: '', label: t('venice_api_nc_app', 'Model default') },
+				{ value: 'none', label: t('venice_api_nc_app', 'None') },
+				{ value: 'minimal', label: t('venice_api_nc_app', 'Minimal') },
+				{ value: 'low', label: t('venice_api_nc_app', 'Low') },
+				{ value: 'medium', label: t('venice_api_nc_app', 'Medium') },
+				{ value: 'high', label: t('venice_api_nc_app', 'High') },
+				{ value: 'max', label: t('venice_api_nc_app', 'Max') },
+			]
+		},
+		reasoningEffortOption() {
+			const value = this.service.reasoning_effort ?? ''
+			return this.reasoningEffortOptions.find(option => option.value === value) ?? this.reasoningEffortOptions[0]
+		},
 		llmExtraParamsValid() {
 			if (this.llmExtraParams.trim() === '') {
 				return true
@@ -637,6 +604,12 @@ export default {
 		onInput(values) {
 			this.$emit('save', values)
 		},
+		onWebSearchChange(option) {
+			this.onInput({ venice_web_search: option?.value ?? 'off' })
+		},
+		onReasoningEffortChange(option) {
+			this.onInput({ reasoning_effort: option?.value ?? '' })
+		},
 		onSensitiveInput(values) {
 			this.$emit('save-sensitive', values)
 		},
@@ -656,11 +629,44 @@ export default {
 			quotas[index] = isNaN(parsed) || parsed < 0 ? 0 : parsed
 			this.onInput({ quotas })
 		},
+		/**
+		 * Condense the Venice catalog entries into what the picker shows.
+		 *
+		 * @param {Array} models the models as the backend returned them
+		 * @return {object} metadata keyed by model id
+		 */
+		buildModelMetadata(models) {
+			const metadata = {}
+			for (const model of models) {
+				if (!model || typeof model.id !== 'string') {
+					continue
+				}
+				const spec = model.model_spec ?? {}
+				const capabilities = spec.capabilities ?? {}
+				const pricing = spec.pricing ?? {}
+				const inputPrice = pricing.input?.usd ?? pricing.generation?.usd ?? null
+				const outputPrice = pricing.output?.usd ?? null
+				metadata[model.id] = {
+					name: spec.name ?? model.id,
+					contextLength: model.context_length ?? spec.availableContextTokens ?? null,
+					maxCompletionTokens: spec.maxCompletionTokens ?? null,
+					inputPrice,
+					outputPrice,
+					supportsTools: !!capabilities.supportsFunctionCalling,
+					supportsVision: !!capabilities.supportsVision,
+					supportsReasoning: !!capabilities.supportsReasoning,
+					supportsAudioInput: !!capabilities.supportsAudioInput,
+					supportsWebSearch: !!capabilities.supportsWebSearch,
+				}
+			}
+			return metadata
+		},
 		async loadModels() {
 			this.loadingModels = true
 			try {
 				const url = generateUrl('/apps/venice_api_nc_app/services/{id}/models', { id: this.service.id })
 				const response = await axios.get(url)
+				this.modelMetadata = this.buildModelMetadata(response.data?.data ?? [])
 				this.models = (response.data?.data ?? []).map(model => model.id)
 				this.modelsLoaded = true
 			} catch (error) {

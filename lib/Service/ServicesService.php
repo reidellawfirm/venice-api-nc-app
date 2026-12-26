@@ -140,6 +140,27 @@ class ServicesService {
 	}
 
 	/**
+	 * The single Venice service
+	 *
+	 * Venice is the only supported provider and the admin UI no longer offers
+	 * to add or remove services, so a missing record is created on demand and
+	 * an existing one is reused. If several records exist (for example from
+	 * the upstream multi-service migration), the first one is used.
+	 */
+	public function ensureVeniceService(): ServiceConfig {
+		$services = $this->getServices();
+		foreach ($services as $service) {
+			if ($service->isUsingOpenAi()) {
+				return $service;
+			}
+		}
+		if ($services !== []) {
+			return $services[0];
+		}
+		return $this->addService();
+	}
+
+	/**
 	 * Create a new service
 	 *
 	 * @param array<string, mixed> $values

@@ -77,6 +77,12 @@ class ServiceConfig implements JsonSerializable {
 		'stt_models' => 'array',
 		'tts_models' => 'array',
 		'quotas' => 'array',
+		// Venice-specific options
+		'venice_web_search' => 'string',
+		'venice_x_search' => 'boolean',
+		'venice_web_scraping' => 'boolean',
+		'venice_include_system_prompt' => 'boolean',
+		'reasoning_effort' => 'string',
 	];
 
 	/** Properties that are stored encrypted and never sent to the frontend */
@@ -138,6 +144,12 @@ class ServiceConfig implements JsonSerializable {
 		private array $sttModels = [],
 		private array $ttsModels = [],
 		private array $quotas = Application::DEFAULT_QUOTAS,
+		// Venice-specific request options
+		private string $veniceWebSearch = 'off',
+		private bool $veniceXSearch = false,
+		private bool $veniceWebScraping = false,
+		private bool $veniceIncludeSystemPrompt = true,
+		private string $reasoningEffort = '',
 	) {
 	}
 
@@ -223,6 +235,16 @@ class ServiceConfig implements JsonSerializable {
 				case 'tts_models': $new->ttsModels = self::normalizeModels($value);
 					break;
 				case 'quotas': $new->quotas = self::normalizeQuotas($value, $new->quotas);
+					break;
+				case 'venice_web_search': $new->veniceWebSearch = in_array((string)$value, ['off', 'auto', 'on'], true) ? (string)$value : 'off';
+					break;
+				case 'venice_x_search': $new->veniceXSearch = (bool)$value;
+					break;
+				case 'venice_web_scraping': $new->veniceWebScraping = (bool)$value;
+					break;
+				case 'venice_include_system_prompt': $new->veniceIncludeSystemPrompt = (bool)$value;
+					break;
+				case 'reasoning_effort': $new->reasoningEffort = in_array((string)$value, ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'], true) ? (string)$value : '';
 					break;
 			}
 		}
@@ -548,6 +570,32 @@ class ServiceConfig implements JsonSerializable {
 	}
 
 	/**
+	 * Venice web search mode: "off", "auto" or "on"
+	 */
+	public function getVeniceWebSearch(): string {
+		return $this->veniceWebSearch;
+	}
+
+	public function getVeniceXSearch(): bool {
+		return $this->veniceXSearch;
+	}
+
+	public function getVeniceWebScraping(): bool {
+		return $this->veniceWebScraping;
+	}
+
+	public function getVeniceIncludeSystemPrompt(): bool {
+		return $this->veniceIncludeSystemPrompt;
+	}
+
+	/**
+	 * Reasoning effort to request from models that support it (empty = model default)
+	 */
+	public function getReasoningEffort(): string {
+		return $this->reasoningEffort;
+	}
+
+	/**
 	 * Full representation, including secrets, as stored in app config
 	 *
 	 * @return array<string, mixed>
@@ -587,6 +635,11 @@ class ServiceConfig implements JsonSerializable {
 			'stt_models' => $this->sttModels,
 			'tts_models' => $this->ttsModels,
 			'quotas' => $this->quotas,
+			'venice_web_search' => $this->veniceWebSearch,
+			'venice_x_search' => $this->veniceXSearch,
+			'venice_web_scraping' => $this->veniceWebScraping,
+			'venice_include_system_prompt' => $this->veniceIncludeSystemPrompt,
+			'reasoning_effort' => $this->reasoningEffort,
 		];
 	}
 
