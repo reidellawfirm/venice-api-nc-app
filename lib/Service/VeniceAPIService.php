@@ -111,36 +111,51 @@ class VeniceAPIService {
 	 * @throws Exception
 	 */
 	public function getModels(?string $userId, ServiceConfig $service): array {
-		try {
-			$this->logger->debug('Getting the models of service ' . $service->getId() . ' with a network request');
-			$params = $service->isUsingOpenRouter() ? ['output_modalities' => 'all'] : [];
-			$modelsResponse = $this->request($userId, $service, 'models', $params);
-		} catch (Exception $e) {
-			$this->logger->warning('Error retrieving models (exc): ' . $e->getMessage());
-			throw $e;
-		}
-		if (isset($modelsResponse['error'])) {
-			$this->logger->warning('Error retrieving models: ' . json_encode($modelsResponse));
-			throw new Exception($modelsResponse['error'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-		if (!isset($modelsResponse['data'])) {
-			// also consider responses without 'data' as valid
-			$modelsResponse = ['data' => $modelsResponse];
+		// Venice only returns text models unless an explicit type is requested, so
+		// the catalog is queried once per modality and merged into the single list
+		// the model picker expects.
+		$veniceTypes = ['text', 'image', 'tts', 'asr'];
+		$models = [];
+		foreach ($veniceTypes as $type) {
+			try {
+				$this->logger->debug('Getting the ' . $type . ' models of service ' . $service->getId() . ' with a network request');
+				$modelsResponse = $this->request($userId, $service, 'models', ['type' => $type]);
+			} catch (Exception $e) {
+				$this->logger->warning('Error retrieving ' . $type . ' models (exc): ' . $e->getMessage());
+				if ($type === 'text') {
+					throw $e;
+				}
+				continue;
+			}
+			if (isset($modelsResponse['error'])) {
+				$this->logger->warning('Error retrieving ' . $type . ' models: ' . json_encode($modelsResponse));
+				if ($type === 'text') {
+					throw new Exception($modelsResponse['error'], Http::STATUS_INTERNAL_SERVER_ERROR);
+				}
+				continue;
+			}
+			$list = $modelsResponse['data'] ?? $modelsResponse;
+			if (!is_array($list) || !$this->isModelListValid($list)) {
+				$this->logger->warning('Invalid ' . $type . ' models response: ' . json_encode($modelsResponse));
+				if ($type === 'text') {
+					throw new Exception($this->l10n->t('Invalid models response received'), Http::STATUS_INTERNAL_SERVER_ERROR);
+				}
+				continue;
+			}
+			foreach ($list as $model) {
+				if (!is_array($model) || !isset($model['id']) || !is_string($model['id'])) {
+					continue;
+				}
+				// E2EE models need a different transport and cannot be used over the
+				// plain Venice API, so they are not offered in the picker.
+				if (str_starts_with($model['id'], 'e2ee-')) {
+					continue;
+				}
+				$models[$model['id']] = $model;
+			}
 		}
 
-		if (!$this->isModelListValid($modelsResponse['data'])) {
-			$this->logger->warning('Invalid models response: ' . json_encode($modelsResponse));
-			throw new Exception($this->l10n->t('Invalid models response received'), Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		if ($service->isUsingEdenAi()) {
-			$modelsResponse['data'] = array_merge(
-				$modelsResponse['data'],
-				$this->getEdenAiAudioModels($userId, $service),
-			);
-		}
-
-		return $modelsResponse;
+		return ['data' => array_values($models)];
 	}
 
 	/**
