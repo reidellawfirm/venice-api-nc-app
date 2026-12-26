@@ -988,7 +988,10 @@ class VeniceAPIService {
 		if ($language !== 'detect_language') {
 			$params['language'] = $language;
 		}
-		$endpoint = $translate ? 'audio/translations' : 'audio/transcriptions';
+		// Venice has no /audio/translations endpoint (HTTP 404), so transcription
+		// always goes through /audio/transcriptions. Translation of audio content
+		// is done afterwards by the text translation pipeline.
+		$endpoint = 'audio/transcriptions';
 		$contentType = 'multipart/form-data';
 
 		$response = $this->request($userId, $service, $endpoint, $params, 'POST', $contentType);
