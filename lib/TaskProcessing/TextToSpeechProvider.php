@@ -138,8 +138,8 @@ class TextToSpeechProvider implements ISynchronousWatermarkingProvider {
 			$apiResponse = $this->openAiAPIService->requestSpeechCreation($userId, $this->service, $prompt, $model, $voice, $speed);
 
 			if (!isset($apiResponse['body'])) {
-				$this->logger->warning('OpenAI/LocalAI\'s text to speech generation failed: no speech returned');
-				throw new ProcessingException('OpenAI/LocalAI\'s text to speech generation failed: no speech returned');
+				$this->logger->warning('Venice AI\'s text to speech generation failed: no speech returned');
+				throw new ProcessingException('Venice AI\'s text to speech generation failed: no speech returned');
 			}
 			$audio = $includeWatermark ? $this->watermarkingService->markAudio($apiResponse['body']) : $apiResponse['body'];
 
@@ -147,8 +147,8 @@ class TextToSpeechProvider implements ISynchronousWatermarkingProvider {
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			$this->logger->warning('OpenAI/LocalAI\'s text to speech generation failed with: ' . $e->getMessage(), ['exception' => $e]);
-			throw new ProcessingException('OpenAI/LocalAI\'s text to speech generation failed with: ' . $e->getMessage());
+			$this->logger->warning('Venice AI\'s text to speech generation failed with: ' . $e->getMessage(), ['exception' => $e]);
+			throw new ProcessingException('Venice AI\'s text to speech generation failed with: ' . $e->getMessage());
 		}
 	}
 }

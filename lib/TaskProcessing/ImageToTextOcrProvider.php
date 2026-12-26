@@ -158,7 +158,7 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 								'output' => $streamedOutputs,
 							]);
 							if (!$running) {
-								throw new ProcessingException('OpenAI/LocalAI task cancelled');
+								throw new ProcessingException('Venice AI task cancelled');
 							}
 							$time = microtime(true);
 						}
@@ -168,7 +168,7 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 							'output' => $streamedOutputs,
 						]);
 						if (!$running) {
-							throw new ProcessingException('OpenAI/LocalAI task cancelled');
+							throw new ProcessingException('Venice AI task cancelled');
 						}
 					}
 					$returnValue = $chunks->getReturn();
@@ -182,7 +182,7 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 				$reportProgress(((float)$fileIndex + 1.0) / $fileCount);
 
 				if (count($messages) === 0) {
-					$this->logger->warning('No result in OpenAI/LocalAI response.');
+					$this->logger->warning('No result in Venice AI response.');
 					$outputs[] = '';
 					$fileIndex++;
 					continue;
@@ -192,8 +192,8 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 			} catch (UserFacingProcessingException|ProcessingException $e) {
 				throw $e;
 			} catch (\Throwable $e) {
-				$this->logger->warning('OpenAI/LocalAI\'s OCR failed with: ' . $e->getMessage(), ['exception' => $e]);
-				throw new ProcessingException('OpenAI/LocalAI\'s OCR failed with: ' . $e->getMessage());
+				$this->logger->warning('Venice AI\'s OCR failed with: ' . $e->getMessage(), ['exception' => $e]);
+				throw new ProcessingException('Venice AI\'s OCR failed with: ' . $e->getMessage());
 			}
 			$fileIndex++;
 		}

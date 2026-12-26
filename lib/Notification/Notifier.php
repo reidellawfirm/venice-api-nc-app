@@ -28,7 +28,7 @@ class Notifier implements INotifier {
 	}
 
 	public function getName(): string {
-		return $this->factory->get(Application::APP_ID)->t('OpenAI Integration');
+		return $this->factory->get(Application::APP_ID)->t('Venice AI Integration');
 	}
 
 	public function prepare(INotification $notification, string $languageCode): INotification {

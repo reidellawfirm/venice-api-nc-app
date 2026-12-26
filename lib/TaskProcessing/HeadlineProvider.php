@@ -112,7 +112,7 @@ class HeadlineProvider implements ISynchronousProvider {
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			throw new ProcessingException('OpenAI/LocalAI request failed: ' . $e->getMessage());
+			throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
 		}
 		if (count($completion) > 0) {
 			$endTime = time();
@@ -120,6 +120,6 @@ class HeadlineProvider implements ISynchronousProvider {
 			return ['output' => array_pop($completion)];
 		}
 
-		throw new ProcessingException('No result in OpenAI/LocalAI response.');
+		throw new ProcessingException('No result in Venice AI response.');
 	}
 }

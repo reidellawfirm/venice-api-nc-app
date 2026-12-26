@@ -145,7 +145,7 @@ class ReformulateProvider implements IProvider, ISynchronousOptionsAwareProvider
 									'reasoning' => $streamedReasoning,
 								]);
 								if (!$running) {
-									throw new ProcessingException('OpenAI/LocalAI task cancelled');
+									throw new ProcessingException('Venice AI task cancelled');
 								}
 								$time = microtime(true);
 							}
@@ -156,7 +156,7 @@ class ReformulateProvider implements IProvider, ISynchronousOptionsAwareProvider
 								'reasoning' => $streamedReasoning,
 							]);
 							if (!$running) {
-								throw new ProcessingException('OpenAI/LocalAI task cancelled');
+								throw new ProcessingException('Venice AI task cancelled');
 							}
 						}
 						$returnValue = $chunks->getReturn();
@@ -174,7 +174,7 @@ class ReformulateProvider implements IProvider, ISynchronousOptionsAwareProvider
 			} catch (UserFacingProcessingException $e) {
 				throw $e;
 			} catch (\Throwable $e) {
-				throw new ProcessingException('OpenAI/LocalAI request failed: ' . $e->getMessage());
+				throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
 			}
 			if (count($reasoning) > 0) {
 				$fullReasoning .= array_pop($reasoning);
@@ -184,12 +184,12 @@ class ReformulateProvider implements IProvider, ISynchronousOptionsAwareProvider
 				$progress += $increase;
 				$running = $reportProgress($progress);
 				if (!$running) {
-					throw new ProcessingException('OpenAI/LocalAI task cancelled');
+					throw new ProcessingException('Venice AI task cancelled');
 				}
 				continue;
 			}
 
-			throw new ProcessingException('No result in OpenAI/LocalAI response.');
+			throw new ProcessingException('No result in Venice AI response.');
 		}
 
 		$endTime = time();

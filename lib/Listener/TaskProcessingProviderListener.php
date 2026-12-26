@@ -38,7 +38,7 @@ class TaskProcessingProviderListener implements IEventListener {
 				$event->addProvider($provider);
 			}
 		} catch (Throwable $e) {
-			$this->logger->error('Could not build the OpenAI/LocalAI task processing providers', ['exception' => $e]);
+			$this->logger->error('Could not build the Venice AI task processing providers', ['exception' => $e]);
 		}
 	}
 }

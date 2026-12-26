@@ -151,8 +151,8 @@ class TextToImageProvider implements ISynchronousWatermarkingProvider {
 			$urls = array_values($urls);
 
 			if (empty($urls) && empty($b64s)) {
-				$this->logger->warning('OpenAI/LocalAI\'s text to image generation failed: no image returned');
-				throw new ProcessingException('OpenAI/LocalAI\'s text to image generation failed: no image returned');
+				$this->logger->warning('Venice AI\'s text to image generation failed: no image returned');
+				throw new ProcessingException('Venice AI\'s text to image generation failed: no image returned');
 			}
 			$client = $this->clientService->newClient();
 			$requestOptions = $this->openAiAPIService->getImageRequestOptions($userId, $this->service);
@@ -175,8 +175,8 @@ class TextToImageProvider implements ISynchronousWatermarkingProvider {
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			$this->logger->warning('OpenAI/LocalAI\'s text to image generation failed with: ' . $e->getMessage(), ['exception' => $e]);
-			throw new ProcessingException('OpenAI/LocalAI\'s text to image generation failed with: ' . $e->getMessage());
+			$this->logger->warning('Venice AI\'s text to image generation failed with: ' . $e->getMessage(), ['exception' => $e]);
+			throw new ProcessingException('Venice AI\'s text to image generation failed with: ' . $e->getMessage());
 		}
 	}
 }

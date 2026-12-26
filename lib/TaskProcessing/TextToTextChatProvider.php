@@ -151,7 +151,7 @@ class TextToTextChatProvider implements IProvider, ISynchronousOptionsAwareProvi
 							'reasoning' => $streamedReasoning,
 						]);
 						if (!$running) {
-							throw new ProcessingException('OpenAI/LocalAI task cancelled');
+							throw new ProcessingException('Venice AI task cancelled');
 						}
 						$time = microtime(true);
 					}
@@ -162,7 +162,7 @@ class TextToTextChatProvider implements IProvider, ISynchronousOptionsAwareProvi
 						'reasoning' => $streamedReasoning,
 					]);
 					if (!$running) {
-						throw new ProcessingException('OpenAI/LocalAI task cancelled');
+						throw new ProcessingException('Venice AI task cancelled');
 					}
 				}
 				$returnValue = $chunks->getReturn();
@@ -176,7 +176,7 @@ class TextToTextChatProvider implements IProvider, ISynchronousOptionsAwareProvi
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			throw new ProcessingException('OpenAI/LocalAI request failed: ' . $e->getMessage());
+			throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
 		}
 		if (count($completion) > 0) {
 			$endTime = time();
@@ -187,6 +187,6 @@ class TextToTextChatProvider implements IProvider, ISynchronousOptionsAwareProvi
 			];
 		}
 
-		throw new ProcessingException('No result in OpenAI/LocalAI response.');
+		throw new ProcessingException('No result in Venice AI response.');
 	}
 }

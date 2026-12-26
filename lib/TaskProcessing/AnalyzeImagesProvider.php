@@ -165,7 +165,7 @@ class AnalyzeImagesProvider implements IProvider, ISynchronousOptionsAwareProvid
 							'reasoning' => $streamedReasoning,
 						]);
 						if (!$running) {
-							throw new ProcessingException('OpenAI/LocalAI task cancelled');
+							throw new ProcessingException('Venice AI task cancelled');
 						}
 						$time = microtime(true);
 					}
@@ -176,7 +176,7 @@ class AnalyzeImagesProvider implements IProvider, ISynchronousOptionsAwareProvid
 						'reasoning' => $streamedReasoning,
 					]);
 					if (!$running) {
-						throw new ProcessingException('OpenAI/LocalAI task cancelled');
+						throw new ProcessingException('Venice AI task cancelled');
 					}
 				}
 				$returnValue = $chunks->getReturn();
@@ -195,12 +195,12 @@ class AnalyzeImagesProvider implements IProvider, ISynchronousOptionsAwareProvid
 				];
 			}
 
-			throw new ProcessingException('No result in OpenAI/LocalAI response.');
+			throw new ProcessingException('No result in Venice AI response.');
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			$this->logger->warning('OpenAI/LocalAI\'s image question generation failed with: ' . $e->getMessage(), ['exception' => $e]);
-			throw new ProcessingException('OpenAI/LocalAI\'s image question generation failed with: ' . $e->getMessage());
+			$this->logger->warning('Venice AI\'s image question generation failed with: ' . $e->getMessage(), ['exception' => $e]);
+			throw new ProcessingException('Venice AI\'s image question generation failed with: ' . $e->getMessage());
 		}
 	}
 }

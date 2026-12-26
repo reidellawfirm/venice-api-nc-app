@@ -133,7 +133,7 @@ class TranslateProvider implements IProvider, ISynchronousOptionsAwareProvider {
 					'output' => $translationOutput,
 				]);
 				if (!$running) {
-					throw new ProcessingException('OpenAI/LocalAI task cancelled');
+					throw new ProcessingException('Venice AI task cancelled');
 				}
 			};
 			$translation = $this->translateService->translate(

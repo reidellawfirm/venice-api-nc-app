@@ -140,7 +140,7 @@ class SummaryProvider implements ISynchronousProvider {
 			$oldNumChunks = $newNumChunks;
 			$running = $reportProgress($progress);
 			if (!$running) {
-				throw new ProcessingException('OpenAI/LocalAI task cancelled');
+				throw new ProcessingException('Venice AI task cancelled');
 			}
 
 			try {
@@ -179,7 +179,7 @@ class SummaryProvider implements ISynchronousProvider {
 						$progress += $increase;
 						$running = $reportProgress($progress);
 						if (!$running) {
-							throw new ProcessingException('OpenAI/LocalAI task cancelled');
+							throw new ProcessingException('Venice AI task cancelled');
 						}
 					}
 				} else {
@@ -191,20 +191,20 @@ class SummaryProvider implements ISynchronousProvider {
 						$progress += $increase;
 						$running = $reportProgress($progress);
 						if (!$running) {
-							throw new ProcessingException('OpenAI/LocalAI task cancelled');
+							throw new ProcessingException('Venice AI task cancelled');
 						}
 					}
 				}
 			} catch (UserFacingProcessingException $e) {
 				throw $e;
 			} catch (\Throwable $e) {
-				throw new ProcessingException('OpenAI/LocalAI request failed: ' . $e->getMessage());
+				throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
 			}
 
 			// Each prompt chunk should return a non-empty array of completions, this will return false if at least one array is empty
 			$allPromptsHaveCompletions = array_reduce($completions, fn (bool $prev, array $next): bool => $prev && count($next), true);
 			if (!$allPromptsHaveCompletions) {
-				throw new ProcessingException('No result in OpenAI/LocalAI response.');
+				throw new ProcessingException('No result in Venice AI response.');
 			}
 
 			// Take only one completion for each chunk and combine them into a single summary (which may be used as the next prompt)

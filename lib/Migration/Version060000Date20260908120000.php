@@ -208,7 +208,7 @@ class Version060000Date20260908120000 extends SimpleMigrationStep {
 		$this->appConfig->setValueInt(Application::APP_ID, 'service_id_counter', count($services));
 		$this->servicesService->setServices($services);
 
-		$output->info('Migrated the OpenAI/LocalAI configuration to ' . count($services) . ' service(s)');
+		$output->info('Migrated the Venice AI configuration to ' . count($services) . ' service(s)');
 
 		foreach (self::OBSOLETE_CONFIG_KEYS as $key) {
 			$this->appConfig->deleteKey(Application::APP_ID, $key);

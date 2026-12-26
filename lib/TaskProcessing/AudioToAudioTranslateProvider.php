@@ -205,7 +205,7 @@ class AudioToAudioTranslateProvider implements IProvider, ISynchronousOptionsAwa
 				'text_input' => $transcription . $watermarkSuffix,
 			]);
 			if (!$running) {
-				throw new ProcessingException('OpenAI/LocalAI task cancelled');
+				throw new ProcessingException('Venice AI task cancelled');
 			}
 		}
 
@@ -219,7 +219,7 @@ class AudioToAudioTranslateProvider implements IProvider, ISynchronousOptionsAwa
 					'text_output' => $translationOutput,
 				]);
 				if (!$running) {
-					throw new ProcessingException('OpenAI/LocalAI task cancelled');
+					throw new ProcessingException('Venice AI task cancelled');
 				}
 			};
 			$translatedText = $this->translateService->translate(
@@ -235,7 +235,7 @@ class AudioToAudioTranslateProvider implements IProvider, ISynchronousOptionsAwa
 					'text_output' => $translatedText . $watermarkSuffix,
 				]);
 				if (!$running) {
-					throw new ProcessingException('OpenAI/LocalAI task cancelled');
+					throw new ProcessingException('Venice AI task cancelled');
 				}
 			}
 

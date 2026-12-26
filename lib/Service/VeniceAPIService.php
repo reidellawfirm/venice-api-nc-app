@@ -39,7 +39,7 @@ use RuntimeException;
 use function json_encode;
 
 /**
- * Service to make requests to OpenAI/LocalAI REST API
+ * Service to make requests to Venice AI REST API
  */
 class VeniceAPIService {
 	private IClient $client;

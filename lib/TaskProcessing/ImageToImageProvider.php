@@ -206,8 +206,8 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 			}));
 
 			if (empty($urls) && empty($b64s)) {
-				$this->logger->warning('OpenAI/LocalAI\'s image to image generation failed: no image returned');
-				throw new ProcessingException('OpenAI/LocalAI\'s image to image generation failed: no image returned');
+				$this->logger->warning('Venice AI\'s image to image generation failed: no image returned');
+				throw new ProcessingException('Venice AI\'s image to image generation failed: no image returned');
 			}
 
 			$image = null;
@@ -227,8 +227,8 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			$this->logger->warning('OpenAI/LocalAI\'s image to image generation failed with: ' . $e->getMessage(), ['exception' => $e]);
-			throw new ProcessingException('OpenAI/LocalAI\'s image to image generation failed with: ' . $e->getMessage());
+			$this->logger->warning('Venice AI\'s image to image generation failed with: ' . $e->getMessage(), ['exception' => $e]);
+			throw new ProcessingException('Venice AI\'s image to image generation failed with: ' . $e->getMessage());
 		}
 	}
 

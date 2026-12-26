@@ -18,7 +18,7 @@ use OCP\Config\ValueType;
 use OCP\IAppConfig;
 
 /**
- * Config lexicon for the OpenAI/LocalAI integration.
+ * Config lexicon for the Venice AI integration.
  *
  * The user config reads of this app are all lazy, so every write to these
  * keys must store lazy rows — including writes made out of band through the

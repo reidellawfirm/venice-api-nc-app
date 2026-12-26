@@ -179,7 +179,7 @@ TEXT;
 			} catch (UserFacingProcessingException $e) {
 				throw $e;
 			} catch (\Throwable $e) {
-				throw new ProcessingException('OpenAI/LocalAI request failed: ' . $e->getMessage());
+				throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
 			}
 			if (count($completion) > 0) {
 				// The llm only needs to generate the first 8 to 12 words of each paragraph, and we get the rest of the output from the original input.
@@ -189,12 +189,12 @@ TEXT;
 				$progress += $increase;
 				$running = $reportProgress($progress);
 				if (!$running) {
-					throw new ProcessingException('OpenAI/LocalAI task cancelled');
+					throw new ProcessingException('Venice AI task cancelled');
 				}
 				continue;
 			}
 
-			throw new ProcessingException('No result in OpenAI/LocalAI response.');
+			throw new ProcessingException('No result in Venice AI response.');
 		}
 
 		$endTime = time();
