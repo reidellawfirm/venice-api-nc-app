@@ -763,7 +763,9 @@ class VeniceAPIService {
 			$params['model'] = $modelRequestParam;
 		}
 		$params['messages'] = $messages;
-		$params['n'] = $n;
+		// Venice only supports one response per prompt ("Only support one response per
+		// prompt."), so n is never sent.
+		$params['n'] = 1;
 		$params['stream'] = $stream;
 
 		$maxTokensLimit = $service->getMaxTokens();
@@ -1487,8 +1489,8 @@ class VeniceAPIService {
 				],
 			];
 
-			if ($serviceUrl === Application::OPENAI_API_BASE_URL && $apiKey === '') {
-				return ['error' => 'An API key is required for api.openai.com'];
+			if ($serviceUrl === Application::VENICE_API_BASE_URL && $apiKey === '') {
+				return ['error' => 'A Venice API key is required'];
 			}
 
 			if (!$service->usesBasicAuth()) {
@@ -1516,6 +1518,12 @@ class VeniceAPIService {
 
 			if ($stream) {
 				$options['headers']['Accept'] = 'text/event-stream';
+				// Nextcloud core advertises "br, gzip" when libcurl has brotli, but
+				// Guzzle's StreamHandler can only inflate gzip/deflate. Venice answers
+				// streamed requests with Content-Encoding: br, so the SSE parser would
+				// read compressed bytes and end up with an empty response.
+				// Request identity encoding so the stream arrives readable.
+				$options['headers']['Accept-Encoding'] = 'identity';
 				$options['stream'] = true;
 				// Guzzle's StreamHandler only supports HTTP/1.x, so streamed
 				// responses must not force the default HTTP/2 transport settings.
@@ -1565,7 +1573,16 @@ class VeniceAPIService {
 			$contentTypeHeader = $response->getHeader('Content-Type');
 
 			if ($respCode >= 400) {
-				return ['error' => $this->l10n->t('Bad credentials')];
+				// Venice reports errors as {"error": "string", "venice_request_id": "..."}.
+				// Other OpenAI-compatible services use {"error": {"message": "..."}}.
+				$errorBody = $body;
+				if (is_resource($errorBody)) {
+					$errorBody = stream_get_contents($errorBody);
+				}
+				$parsedError = is_string($errorBody) ? json_decode($errorBody, true) : null;
+				$message = self::extractErrorMessage($parsedError, $errorBody)
+					?? $this->l10n->t('Bad credentials');
+				return ['error' => $message];
 			}
 			if (str_starts_with(strtolower($contentTypeHeader), 'application/json')) {
 				if (is_resource($body)) {
@@ -1631,15 +1648,37 @@ class VeniceAPIService {
 					$this->logger->warning('API request error : ' . $e->getMessage(), ['response_body' => $responseBody, 'exception' => $e]);
 				}
 			}
+			$apiErrorMessage = self::extractErrorMessage($parsedResponseBody, $responseBody);
+
+			// Venice locks some sampling parameters per model and rejects requests that
+			// try to override them with HTTP 400 "Cannot override enforced sampling
+			// params". The locked values are not published in the model catalog, so
+			// drop the offending parameters and retry once instead of failing the task.
+			if (
+				$retryCount < 1
+				&& $e->getResponse()->getStatusCode() === 400
+				&& $method === 'POST'
+				&& $apiErrorMessage !== null
+				&& str_contains($apiErrorMessage, 'Cannot override enforced sampling params')
+			) {
+				$lockedKeys = self::extractLockedParamKeys($apiErrorMessage);
+				if ($lockedKeys !== []) {
+					$retryParams = $params;
+					foreach ($lockedKeys as $key) {
+						unset($retryParams[$key]);
+					}
+					if ($retryParams !== $params) {
+						$this->logger->warning('Venice locked sampling params, retrying without: ' . implode(', ', $lockedKeys), ['app' => Application::APP_ID]);
+						return $this->request($userId, $service, $endPoint, $retryParams, $method, $contentType, $logErrors, $retryCount + 1, $stream);
+					}
+				}
+			}
+
 			$errorMessage = (
 				$e->getResponse()->getStatusCode() === 401
 					? $this->l10n->t('Invalid API Key/Basic Auth: ')
 					: ''
-			) . (
-				isset($parsedResponseBody['error']) && isset($parsedResponseBody['error']['message'])
-					? $parsedResponseBody['error']['message']
-					: $e->getMessage()
-			);
+			) . ($apiErrorMessage ?? $e->getMessage());
 			if ($e->getResponse()->getStatusCode() == 401 && $e->getResponse()->getStatusCode() < 500) {
 				throw new UserFacingProcessingException(
 					$this->l10n->t('API request error: ') . $errorMessage,
@@ -1675,6 +1714,60 @@ class VeniceAPIService {
 				userFacingMessage: $this->l10n->t('%s API error: AI backend is currently not reachable. Contact your system administrator.', [$service->getDisplayName()]),
 			);
 		}
+	}
+
+	/**
+	 * Pull the parameter names out of a Venice "Cannot override enforced sampling
+	 * params" error message.
+	 *
+	 * Venice formats the offending values like a Python dict, e.g.
+	 * Cannot override enforced sampling params: {'top_p': 1.0}. Locked values for
+	 * this model: {'top_p': 0.95}
+	 *
+	 * @return list<string> the parameter names to drop before retrying
+	 */
+	private static function extractLockedParamKeys(string $errorMessage): array {
+		$keys = [];
+		if (preg_match('/Cannot override enforced sampling params:\s*\{([^}]*)\}/i', $errorMessage, $matches) === 1) {
+			if (preg_match_all('/[\'"]([A-Za-z_][A-Za-z0-9_]*)[\'"]\s*:/', $matches[1], $keyMatches) > 0) {
+				foreach ($keyMatches[1] as $key) {
+					$keys[] = $key;
+				}
+			}
+		}
+		return array_values(array_unique($keys));
+	}
+
+	/**
+	 * Extract a human-readable error message from an API error response.
+	 *
+	 * Venice returns {"error": "string", "venice_request_id": "..."} while other
+	 * OpenAI-compatible services nest the message as {"error": {"message": "..."}}.
+	 */
+	private static function extractErrorMessage(mixed $parsedBody, mixed $rawBody = null): ?string {
+		if (is_array($parsedBody)) {
+			$error = $parsedBody['error'] ?? null;
+			if (is_string($error) && $error !== '') {
+				$suffix = '';
+				if (isset($parsedBody['venice_request_id']) && is_string($parsedBody['venice_request_id'])) {
+					$suffix = ' (venice_request_id: ' . $parsedBody['venice_request_id'] . ')';
+				}
+				return $error . $suffix;
+			}
+			if (is_array($error) && isset($error['message']) && is_string($error['message'])) {
+				return $error['message'];
+			}
+			if (isset($parsedBody['message']) && is_string($parsedBody['message'])) {
+				return $parsedBody['message'];
+			}
+		}
+		if (is_string($rawBody) && $rawBody !== '') {
+			$trimmed = trim($rawBody);
+			if ($trimmed !== '' && strlen($trimmed) < 2000) {
+				return $trimmed;
+			}
+		}
+		return null;
 	}
 
 	/**
