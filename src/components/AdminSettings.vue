@@ -292,14 +292,11 @@ export default {
 			}
 			const values = sensitive
 				? {
-					url: (service.url ?? '').trim(),
-					basic_user: (service.basic_user ?? '').trim(),
+					// Venice is the only service and its base URL is fixed
 					api_key: (service.api_key ?? '').trim(),
-					basic_password: (service.basic_password ?? '').trim(),
 				}
 				: {
 					name: service.name,
-					use_basic_auth: service.use_basic_auth,
 					request_timeout: parseInt(service.request_timeout) || 1,
 					chat_endpoint_enabled: service.chat_endpoint_enabled,
 					use_max_completion_tokens_param: service.use_max_completion_tokens_param,

@@ -292,12 +292,6 @@
 								</template>
 							</NcButton>
 						</div>
-						<NcCheckboxRadioSwitch
-							:model-value="service.image_request_auth ?? !service.is_using_openai"
-							type="switch"
-							@update:model-value="onInput({ image_request_auth: $event })">
-							{{ t('venice_api_nc_app', 'Use authentication for image retrieval request') }}
-						</NcCheckboxRadioSwitch>
 					</template>
 
 					<!-- Speech options -->
@@ -566,13 +560,6 @@ export default {
 	},
 
 	watch: {
-		'service.url'() {
-			this.models = null
-			this.modelsLoaded = false
-			if (this.expanded) {
-				this.loadModels()
-			}
-		},
 		expanded(value) {
 			if (value && !this.modelsLoaded) {
 				this.loadModels()

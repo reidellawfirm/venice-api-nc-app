@@ -32,61 +32,28 @@
 				<h5 class="service__title">
 					{{ service.display_name }}
 				</h5>
-				<div v-if="!service.use_basic_auth">
-					<div class="line">
-						<NcTextField
-							:id="'openai-api-key-' + service.id"
-							:model-value="credentials[service.id].api_key"
-							class="input"
-							:readonly="readonly"
-							type="password"
-							:label="t('venice_api_nc_app', 'API key')"
-							:show-trailing-button="!!credentials[service.id].api_key"
-							@update:model-value="onSensitiveInput(service.id, { api_key: $event })"
-							@trailing-button-click="onSensitiveInput(service.id, { api_key: '' })"
-							@focus="readonly = false">
-							<template #icon>
-								<KeyOutlineIcon :size="20" />
-							</template>
-						</NcTextField>
-					</div>
-					<p v-if="service.is_using_openai" class="settings-hint">
-						{{ t('venice_api_nc_app', 'You can create an API key in your Venice account settings') }}:
-						&nbsp;
-						<a :href="apiKeyUrl" target="_blank" class="external">{{ apiKeyUrl }}</a>
-					</p>
+				<div class="line">
+					<NcTextField
+						:id="'venice-api-key-' + service.id"
+						:model-value="credentials[service.id].api_key"
+						class="input"
+						:readonly="readonly"
+						type="password"
+						:label="t('venice_api_nc_app', 'API key')"
+						:show-trailing-button="!!credentials[service.id].api_key"
+						@update:model-value="onSensitiveInput(service.id, { api_key: $event })"
+						@trailing-button-click="onSensitiveInput(service.id, { api_key: '' })"
+						@focus="readonly = false">
+						<template #icon>
+							<KeyOutlineIcon :size="20" />
+						</template>
+					</NcTextField>
 				</div>
-				<div v-else>
-					<div class="line">
-						<NcTextField
-							:id="'openai-basic-user-' + service.id"
-							:model-value="credentials[service.id].basic_user"
-							class="input"
-							:readonly="readonly"
-							:label="t('venice_api_nc_app', 'Basic Auth user')"
-							@update:model-value="onSensitiveInput(service.id, { basic_user: $event })"
-							@focus="readonly = false">
-							<template #icon>
-								<AccountOutlineIcon :size="20" />
-							</template>
-						</NcTextField>
-					</div>
-					<div class="line">
-						<NcTextField
-							:id="'openai-basic-password-' + service.id"
-							:model-value="credentials[service.id].basic_password"
-							class="input"
-							type="password"
-							:readonly="readonly"
-							:label="t('venice_api_nc_app', 'Basic Auth password')"
-							@update:model-value="onSensitiveInput(service.id, { basic_password: $event })"
-							@focus="readonly = false">
-							<template #icon>
-								<KeyOutlineIcon :size="20" />
-							</template>
-						</NcTextField>
-					</div>
-				</div>
+				<p class="settings-hint">
+					{{ t('venice_api_nc_app', 'You can create an API key in your Venice account settings') }}:
+					&nbsp;
+					<a :href="apiKeyUrl" target="_blank" class="external">{{ apiKeyUrl }}</a>
+				</p>
 			</div>
 
 			<div v-if="quotaInfo !== null && quotaInfo.services.length > 0">
@@ -143,7 +110,6 @@
 </template>
 
 <script>
-import AccountOutlineIcon from 'vue-material-design-icons/AccountOutline.vue'
 import KeyOutlineIcon from 'vue-material-design-icons/KeyOutline.vue'
 
 import VeniceIcon from './icons/VeniceIcon.vue'
@@ -167,7 +133,6 @@ export default {
 	name: 'PersonalSettings',
 
 	components: {
-		AccountOutlineIcon,
 		KeyOutlineIcon,
 		VeniceIcon,
 		NcNoteCard,
@@ -260,16 +225,11 @@ export default {
 		},
 		async saveCredentials(serviceId) {
 			const stored = this.credentials[serviceId]
-			const values = {
-				basic_user: (stored.basic_user ?? '').trim(),
-			}
-			// secrets that were not touched come back as the placeholder and are
-			// left alone by the backend
+			// Venice only uses API keys; a secret that was not touched comes back
+			// as the placeholder and is left alone by the backend
+			const values = {}
 			if (stored.api_key !== SECRET_PLACEHOLDER) {
 				values.api_key = (stored.api_key ?? '').trim()
-			}
-			if (stored.basic_password !== SECRET_PLACEHOLDER) {
-				values.basic_password = (stored.basic_password ?? '').trim()
 			}
 			if (!await this.confirmPasswordOrCancel()) {
 				return
