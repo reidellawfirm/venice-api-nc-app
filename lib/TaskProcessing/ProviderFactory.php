@@ -59,11 +59,25 @@ class ProviderFactory {
 			foreach ($service->getModels(ServiceConfig::MODALITY_IMAGE) as $model) {
 				array_push($providers, ...$this->getImageProviders($service, $model));
 			}
+			foreach ($service->getModels(ServiceConfig::MODALITY_INPAINT) as $model) {
+				array_push($providers, ...$this->getInpaintProviders($service, $model));
+			}
 			foreach ($service->getModels(ServiceConfig::MODALITY_STT) as $model) {
 				array_push($providers, ...$this->getSttProviders($service, $model));
 			}
 			foreach ($service->getModels(ServiceConfig::MODALITY_TTS) as $model) {
 				array_push($providers, ...$this->getTtsProviders($service, $model));
+			}
+			// The upscaler and background remover use fixed Venice models, so they
+			// are exposed once per service when the image modality is switched on.
+			$imageModels = $service->getModels(ServiceConfig::MODALITY_IMAGE);
+			if ($imageModels !== [] || $service->getModels(ServiceConfig::MODALITY_INPAINT) !== []) {
+				$providers[] = new ImageUpscaleProvider(
+					$this->openAiAPIService, $this->l, $this->logger, $this->watermarkingService, $service,
+				);
+				$providers[] = new ImageBackgroundRemoveProvider(
+					$this->openAiAPIService, $this->l, $this->logger, $this->watermarkingService, $service,
+				);
 			}
 		}
 		return $providers;
@@ -150,11 +164,26 @@ class ProviderFactory {
 				$this->logger, $this->l, $this->openAiAPIService, $service,
 			);
 		}
-		$providers[] = new ImageToImageProvider(
-			$this->openAiAPIService, $this->l, $this->logger, $this->clientService,
-			$this->watermarkingService, $service, $model,
-		);
 		return $providers;
+	}
+
+	/**
+	 * Every image-editing task type, for one Venice inpaint model
+	 *
+	 * Venice requires an edit (inpaint) model for /image/edit and
+	 * /image/multi-edit; generation models are rejected with
+	 * "Invalid model id", so edits are only registered for models picked from
+	 * the image-editing list.
+	 *
+	 * @return IProvider[]
+	 */
+	private function getInpaintProviders(ServiceConfig $service, string $model): array {
+		return [
+			new ImageToImageProvider(
+				$this->openAiAPIService, $this->l, $this->logger, $this->clientService,
+				$this->watermarkingService, $service, $model,
+			),
+		];
 	}
 
 	/**

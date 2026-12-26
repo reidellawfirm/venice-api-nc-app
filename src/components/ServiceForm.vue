@@ -510,6 +510,11 @@ export default {
 					selectorLabel: t('venice_api_nc_app', 'Image models to expose'),
 				},
 				{
+					key: 'inpaint',
+					label: t('venice_api_nc_app', 'Image editing'),
+					selectorLabel: t('venice_api_nc_app', 'Image editing models to expose'),
+				},
+				{
 					key: 'stt',
 					label: t('venice_api_nc_app', 'Audio transcription'),
 					selectorLabel: t('venice_api_nc_app', 'Transcription models to expose'),

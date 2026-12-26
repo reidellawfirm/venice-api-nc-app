@@ -36,6 +36,8 @@ class ServiceConfig implements JsonSerializable {
 	public const MODALITY_IMAGE = 'image';
 	public const MODALITY_STT = 'stt';
 	public const MODALITY_TTS = 'tts';
+	// Venice image-editing models (edit, multi-edit)
+	public const MODALITY_INPAINT = 'inpaint';
 
 	/** Sent to and accepted from the frontend in place of a stored secret */
 	public const SECRET_PLACEHOLDER = '**********';
@@ -76,6 +78,8 @@ class ServiceConfig implements JsonSerializable {
 		'image_models' => 'array',
 		'stt_models' => 'array',
 		'tts_models' => 'array',
+		'inpaint_models' => 'array',
+		'inpaint_enabled' => 'boolean',
 		'quotas' => 'array',
 		// Venice-specific options
 		'venice_web_search' => 'string',
@@ -106,6 +110,7 @@ class ServiceConfig implements JsonSerializable {
 	 * @param list<string> $imageModels
 	 * @param list<string> $sttModels
 	 * @param list<string> $ttsModels
+	 * @param list<string> $inpaintModels
 	 */
 	public function __construct(
 		private string $id,
@@ -143,6 +148,8 @@ class ServiceConfig implements JsonSerializable {
 		private array $imageModels = [],
 		private array $sttModels = [],
 		private array $ttsModels = [],
+		private array $inpaintModels = [],
+		private bool $inpaintEnabled = true,
 		private array $quotas = Application::DEFAULT_QUOTAS,
 		// Venice-specific request options
 		private string $veniceWebSearch = 'off',
@@ -233,6 +240,10 @@ class ServiceConfig implements JsonSerializable {
 				case 'stt_models': $new->sttModels = self::normalizeModels($value);
 					break;
 				case 'tts_models': $new->ttsModels = self::normalizeModels($value);
+					break;
+				case 'inpaint_models': $new->inpaintModels = self::normalizeModels($value);
+					break;
+				case 'inpaint_enabled': $new->inpaintEnabled = (bool)$value;
 					break;
 				case 'quotas': $new->quotas = self::normalizeQuotas($value, $new->quotas);
 					break;
@@ -524,6 +535,7 @@ class ServiceConfig implements JsonSerializable {
 			self::MODALITY_IMAGE => $this->imageEnabled,
 			self::MODALITY_STT => $this->sttEnabled,
 			self::MODALITY_TTS => $this->ttsEnabled,
+			self::MODALITY_INPAINT => $this->inpaintEnabled,
 			default => false,
 		};
 	}
@@ -543,6 +555,7 @@ class ServiceConfig implements JsonSerializable {
 			self::MODALITY_IMAGE => $this->imageModels,
 			self::MODALITY_STT => $this->sttModels,
 			self::MODALITY_TTS => $this->ttsModels,
+			self::MODALITY_INPAINT => $this->inpaintModels,
 			default => [],
 		};
 	}
@@ -634,6 +647,8 @@ class ServiceConfig implements JsonSerializable {
 			'image_models' => $this->imageModels,
 			'stt_models' => $this->sttModels,
 			'tts_models' => $this->ttsModels,
+			'inpaint_models' => $this->inpaintModels,
+			'inpaint_enabled' => $this->inpaintEnabled,
 			'quotas' => $this->quotas,
 			'venice_web_search' => $this->veniceWebSearch,
 			'venice_x_search' => $this->veniceXSearch,

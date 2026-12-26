@@ -28,7 +28,8 @@ It is a fork of the official OpenAI and LocalAI integration app, specialised for
 | Modality | Providers |
 |---|---|
 | Text | chat, chat with tools, summarise, headline, topics, context write, reformulate, improve, emoji, change tone, proofread, reformat paragraphs, translate, OCR, image analysis, audio chat, audio translation |
-| Image | image generation, LLM-improved prompt generation, image editing |
+| Image | image generation, LLM-improved prompt generation, image upscale (2x-4x), background removal |
+| Image editing | image edit, multi-image edit (up to the model's input cap) |
 | Transcription | transcription, subtitles, enhanced transcription |
 | Speech | text to speech |
 

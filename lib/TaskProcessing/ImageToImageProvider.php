@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\VeniceApi\TaskProcessing;
 
-use OCA\VeniceApi\AppInfo\Application;
 use OCA\VeniceApi\Service\FileFormatDetector;
 use OCA\VeniceApi\Service\VeniceAPIService;
 use OCA\VeniceApi\Service\ServiceConfig;
@@ -76,11 +75,20 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 	}
 
 	public function getOptionalInputShape(): array {
-		$defaultImageSize = $this->service->getDefaultImageSize();
 		return [
-			'size' => new ShapeDescriptor(
-				$this->l->t('Size'),
-				$this->l->t('Optional. The size of the generated images. Must be in 256x256 format. Default is %s', [$defaultImageSize]),
+			'aspect_ratio' => new ShapeDescriptor(
+				$this->l->t('Aspect ratio'),
+				$this->l->t('Optional. E.g. 16:9, 1:1, 4:3. Leave empty to infer from the input image.'),
+				EShapeType::Text
+			),
+			'resolution' => new ShapeDescriptor(
+				$this->l->t('Resolution'),
+				$this->l->t('Optional. Output resolution tier such as 1K, 2K or 4K. Model dependent.'),
+				EShapeType::Text
+			),
+			'quality' => new ShapeDescriptor(
+				$this->l->t('Quality'),
+				$this->l->t('Optional. Quality tier for models that support one: low, medium or high.'),
 				EShapeType::Text
 			),
 		];
@@ -180,7 +188,15 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 			];
 		}
 
-		$size = $this->resolveSize($input);
+		$aspectRatio = isset($input['aspect_ratio']) && is_string($input['aspect_ratio']) && trim($input['aspect_ratio']) !== ''
+			? trim($input['aspect_ratio'])
+			: null;
+		$resolution = isset($input['resolution']) && is_string($input['resolution']) && trim($input['resolution']) !== ''
+			? trim($input['resolution'])
+			: null;
+		$quality = isset($input['quality']) && is_string($input['quality']) && trim($input['quality']) !== ''
+			? trim($input['quality'])
+			: null;
 
 		try {
 			$apiResponse = $this->openAiAPIService->requestImageEdit(
@@ -189,7 +205,9 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 				$prompt,
 				$images,
 				$this->model,
-				$size,
+				$aspectRatio,
+				$resolution,
+				$quality,
 			);
 			$b64s = array_map(static function (array $result) {
 				return $result['b64_json'] ?? null;
@@ -229,89 +247,6 @@ class ImageToImageProvider implements ISynchronousOptionsAwareProvider {
 		} catch (\Throwable $e) {
 			$this->logger->warning('Venice AI\'s image to image generation failed with: ' . $e->getMessage(), ['exception' => $e]);
 			throw new ProcessingException('Venice AI\'s image to image generation failed with: ' . $e->getMessage());
-		}
-	}
-
-	/**
-	 * @param array<string, mixed> $input
-	 */
-	private function resolveSize(array $input): string {
-		$size = $this->service->getDefaultImageSize();
-		if (isset($input['size']) && is_string($input['size']) && preg_match('/^\d+x\d+$/', $input['size']) === 1) {
-			$size = trim($input['size']);
-		}
-		if (preg_match('/^\d+x\d+$/', $size) !== 1) {
-			$size = Application::DEFAULT_DEFAULT_IMAGE_SIZE;
-		}
-
-		[$widthStr, $heightStr] = explode('x', $size, 2);
-		$width = (int)$widthStr;
-		$height = (int)$heightStr;
-		$this->validateSize($size, $width, $height);
-
-		return $size;
-	}
-
-	private function validateSize(string $size, int $width, int $height): void {
-		// https://api.ionos.com/docs/inference-openai/v1/
-		$ionosMinDimension = 64;
-		$ionosMaxDimension = 2048;
-		$ionosDimensionMultiple = 16;
-		// https://platform.openai.com/docs/api-reference/images/createEdit
-		$openAiImageSizes = [
-			'1024x1024',
-			'1024x1536',
-			'1536x1024'
-		];
-		$maxDimension = 4096;
-
-		if ($this->service->isUsingIonos()) {
-			$valid = $width >= $ionosMinDimension
-				&& $height >= $ionosMinDimension
-				&& $width <= $ionosMaxDimension
-				&& $height <= $ionosMaxDimension
-				&& $width % $ionosDimensionMultiple === 0
-				&& $height % $ionosDimensionMultiple === 0;
-			if (!$valid) {
-				throw new UserFacingProcessingException(
-					'size is out of bounds',
-					0,
-					null,
-					$this->l->t(
-						'Image size must use dimensions that are multiples of %1$d and between %2$d and %3$d.',
-						[
-							$ionosDimensionMultiple,
-							$ionosMinDimension,
-							$ionosMaxDimension,
-						],
-					),
-				);
-			}
-			return;
-		}
-
-		if ($this->service->isUsingOpenAi()) {
-			if (!in_array($size, $openAiImageSizes, true)) {
-				throw new UserFacingProcessingException(
-					'size is out of bounds',
-					0,
-					null,
-					$this->l->t(
-						'Image size must be one of: %s',
-						[implode(', ', $openAiImageSizes)],
-					),
-				);
-			}
-			return;
-		}
-
-		if ($width > $maxDimension || $height > $maxDimension) {
-			throw new UserFacingProcessingException(
-				'size is out of bounds',
-				0,
-				null,
-				$this->l->t('Cannot generate images larger than %1$dx%2$d', [$maxDimension, $maxDimension]),
-			);
 		}
 	}
 }

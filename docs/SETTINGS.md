@@ -33,8 +33,8 @@ Editable from the admin settings, validated by `ServiceConfig::PROPERTY_TYPES`:
 | `max_tokens` | Max tokens sent to the model (clamped by the model's `maxCompletionTokens`) |
 | `llm_extra_params` | JSON object merged into every chat request (validated on save) |
 | `use_max_completion_tokens_param` | Send `max_completion_tokens` instead of `max_tokens` (default true) |
-| `text_enabled` / `image_enabled` / `stt_enabled` / `tts_enabled` | Modality switches |
-| `text_models` / `image_models` / `stt_models` / `tts_models` | Selected model ids per modality; each becomes a set of TaskProcessing providers |
+| `text_enabled` / `image_enabled` / `stt_enabled` / `tts_enabled` / `inpaint_enabled` | Modality switches |
+| `text_models` / `image_models` / `stt_models` / `tts_models` / `inpaint_models` | Selected model ids per modality; each becomes a set of TaskProcessing providers |
 | `multimodal_image_enabled` / `multimodal_audio_enabled` / `multimodal_video_enabled` / `multimodal_document_enabled` | Attachment support switches |
 | `translation_enabled` | Registers the translation providers |
 | `tts_voices`, `default_tts_voice` | Voices offered by the TTS provider (Venice defaults: `af_bella`, `af_heart`, `af_nicole`, `am_adam`, `am_michael`, `bf_emma`) |
@@ -88,6 +88,12 @@ transcription, characters for speech) and cleaned by the `CleanupQuotaDb` backgr
 ## Endpoint notes (Venice)
 
 - `n` is always sent as 1 for chat and image requests (Venice rejects larger values)
-- `/models` is queried with `?type=text|image|tts|asr`; `e2ee-*` models are hidden
+- `/models` is queried with `?type=text|image|tts|asr|inpaint`; `e2ee-*` models are hidden
 - Legacy `/completions`, `/images/edits` and `/audio/translations` are not used
+- Image editing uses `POST /image/edit` (single image) or `POST /image/multi-edit` (several images,
+  `modelId` field). Edit models must be picked from the Image editing modality; Venice rejects
+  generation models there with "Invalid model id"
+- Up-scaling uses `POST /image/upscale` (raw base64 in JSON, scale 2-4, creativity 0-0.02) and
+  background removal uses `POST /image/background-remove`; both use fixed Venice models and are
+  registered once per service when any image model is selected
 - Streamed requests send `Accept-Encoding: identity` to avoid brotli corruption

@@ -114,7 +114,7 @@ class VeniceAPIService {
 		// Venice only returns text models unless an explicit type is requested, so
 		// the catalog is queried once per modality and merged into the single list
 		// the model picker expects.
-		$veniceTypes = ['text', 'image', 'tts', 'asr'];
+		$veniceTypes = ['text', 'image', 'tts', 'asr', 'inpaint'];
 		$models = [];
 		foreach ($veniceTypes as $type) {
 			try {
@@ -1302,7 +1302,9 @@ class VeniceAPIService {
 		string $prompt,
 		array $images,
 		string $model,
-		string $size = Application::DEFAULT_DEFAULT_IMAGE_SIZE,
+		?string $aspectRatio = null,
+		?string $resolution = null,
+		?string $quality = null,
 	): array {
 		if ($this->isQuotaExceeded($userId, Application::QUOTA_TYPE_IMAGE, $service)) {
 			throw new Exception($this->l10n->t('Image generation quota exceeded'), Http::STATUS_TOO_MANY_REQUESTS);
@@ -1310,8 +1312,16 @@ class VeniceAPIService {
 
 		$modelParam = $this->modelParam($service, $model, Application::DEFAULT_IMAGE_MODEL_ID);
 
-		// Venice is the only supported service
-		$apiResponse = $this->requestVeniceImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
+		// Venice is the only supported service; several images go to multi-edit
+		if (count($images) > 1) {
+			$apiResponse = $this->requestImageMultiEdit(
+				$userId, $service, $prompt, $images, $modelParam, $resolution, $quality, $aspectRatio,
+			);
+		} else {
+			$apiResponse = $this->requestVeniceImageEdit(
+				$userId, $service, $prompt, $images, $modelParam, $aspectRatio, $resolution,
+			);
+		}
 
 		if (!isset($apiResponse['data']) || !is_array($apiResponse['data'])) {
 			$this->logger->warning('OpenAI image edit error', ['api_response' => $apiResponse]);
@@ -1338,7 +1348,8 @@ class VeniceAPIService {
 		string $prompt,
 		array $images,
 		?string $model,
-		string $size,
+		?string $aspectRatio = null,
+		?string $resolution = null,
 	): array {
 		if (count($images) === 0) {
 			throw new UserFacingProcessingException(
@@ -1361,8 +1372,15 @@ class VeniceAPIService {
 			'prompt' => $prompt,
 			'image' => 'data:' . $mimeType . ';base64,' . base64_encode($image['content']),
 		];
-		if ($model !== null) {
+		if ($model !== null && $model !== '') {
 			$params['model'] = $model;
+		}
+		// /image/edit rejects unknown fields, so only send what was asked for
+		if ($aspectRatio !== null && $aspectRatio !== '') {
+			$params['aspect_ratio'] = $aspectRatio;
+		}
+		if ($resolution !== null && $resolution !== '') {
+			$params['resolution'] = $resolution;
 		}
 
 		$response = $this->request($userId, $service, 'image/edit', $params, 'POST');
@@ -1386,6 +1404,187 @@ class VeniceAPIService {
 		];
 	}
 
+
+	/**
+	 * Combine several images into one with a prompt (Venice /image/multi-edit).
+	 *
+	 * The first image is the base, the rest are layered as references.
+	 *
+	 * @param list<array{content: string, mimeType: string}> $images
+	 * @param string|null $model an inpaint model id from /models?type=inpaint
+	 * @param string|null $resolution optional tier ("1K", "2K", "4K")
+	 * @param string|null $quality optional tier ("low", "medium", "high")
+	 * @param string|null $aspectRatio optional e.g. "16:9"
+	 * @return array{data: list<array{b64_json: string}>}
+	 * @throws Exception
+	 */
+	public function requestImageMultiEdit(
+		?string $userId,
+		ServiceConfig $service,
+		string $prompt,
+		array $images,
+		?string $model = null,
+		?string $resolution = null,
+		?string $quality = null,
+		?string $aspectRatio = null,
+	): array {
+		if ($this->isQuotaExceeded($userId, Application::QUOTA_TYPE_IMAGE, $service)) {
+			throw new Exception($this->l10n->t('Image generation quota exceeded'), Http::STATUS_TOO_MANY_REQUESTS);
+		}
+		if (count($images) === 0) {
+			throw new UserFacingProcessingException(
+				'No input image for image multi-edit',
+				0,
+				null,
+				$this->l10n->t('An input image is required for image editing.'),
+			);
+		}
+
+		$dataUris = [];
+		foreach ($images as $image) {
+			$mimeType = is_string($image['mimeType'] ?? null) && $image['mimeType'] !== ''
+				? $image['mimeType']
+				: 'image/png';
+			$dataUris[] = 'data:' . $mimeType . ';base64,' . base64_encode($image['content']);
+		}
+
+		// /image/multi-edit only accepts modelId (sending "model" is a 400)
+		$params = [
+			'prompt' => $prompt,
+			'images' => $dataUris,
+		];
+		if ($model !== null && $model !== '') {
+			$params['modelId'] = $model;
+		}
+		if ($resolution !== null && $resolution !== '') {
+			$params['resolution'] = $resolution;
+		}
+		if ($quality !== null && $quality !== '') {
+			$params['quality'] = $quality;
+		}
+		if ($aspectRatio !== null && $aspectRatio !== '') {
+			$params['aspect_ratio'] = $aspectRatio;
+		}
+
+		$response = $this->request($userId, $service, 'image/multi-edit', $params, 'POST');
+		if (isset($response['error'])) {
+			throw new Exception((string)$response['error'], Http::STATUS_BAD_REQUEST);
+		}
+		$body = $this->responseBytes($response, 'Venice image multi-edit');
+		$this->createQuotaUsageSafe($userId, Application::QUOTA_TYPE_IMAGE, 1, $service);
+
+		return ['data' => [['b64_json' => base64_encode($body)]]];
+	}
+
+	/**
+	 * Upscale an image 2x-4x with the Venice upscaler.
+	 *
+	 * @param array{content: string, mimeType: string} $image
+	 * @param int|float $scale 2 to 4
+	 * @param float|null $creativity 0 to 0.02
+	 * @return array{data: list<array{b64_json: string}>}
+	 * @throws Exception
+	 */
+	public function requestImageUpscale(
+		?string $userId,
+		ServiceConfig $service,
+		array $image,
+		int|float $scale = 2,
+		?float $creativity = null,
+	): array {
+		if ($this->isQuotaExceeded($userId, Application::QUOTA_TYPE_IMAGE, $service)) {
+			throw new Exception($this->l10n->t('Image generation quota exceeded'), Http::STATUS_TOO_MANY_REQUESTS);
+		}
+
+		$scale = (float)$scale;
+		if ($scale < 2 || $scale > 4) {
+			throw new UserFacingProcessingException(
+				'Invalid upscale factor',
+				0,
+				null,
+				$this->l10n->t('The upscale factor must be between 2 and 4.'),
+			);
+		}
+		// /image/upscale only accepts RAW base64 in JSON (no data URI prefix)
+		$params = [
+			'image' => base64_encode($image['content']),
+			'scale' => $scale,
+		];
+		if ($creativity !== null) {
+			$params['creativity'] = max(0.0, min(0.02, $creativity));
+		}
+
+		$response = $this->request($userId, $service, 'image/upscale', $params, 'POST');
+		if (isset($response['error'])) {
+			throw new Exception((string)$response['error'], Http::STATUS_BAD_REQUEST);
+		}
+		$body = $this->responseBytes($response, 'Venice image upscale');
+		$this->createQuotaUsageSafe($userId, Application::QUOTA_TYPE_IMAGE, 1, $service);
+
+		return ['data' => [['b64_json' => base64_encode($body)]]];
+	}
+
+	/**
+	 * Remove the background of an image (Venice /image/background-remove).
+	 *
+	 * @param array{content: string, mimeType: string} $image
+	 * @return array{data: list<array{b64_json: string}>}
+	 * @throws Exception
+	 */
+	public function requestImageBackgroundRemove(
+		?string $userId,
+		ServiceConfig $service,
+		array $image,
+	): array {
+		if ($this->isQuotaExceeded($userId, Application::QUOTA_TYPE_IMAGE, $service)) {
+			throw new Exception($this->l10n->t('Image generation quota exceeded'), Http::STATUS_TOO_MANY_REQUESTS);
+		}
+
+		$mimeType = is_string($image['mimeType'] ?? null) && $image['mimeType'] !== ''
+			? $image['mimeType']
+			: 'image/png';
+		// background-remove accepts a base64 data URI in the "image" field
+		$params = [
+			'image' => 'data:' . $mimeType . ';base64,' . base64_encode($image['content']),
+		];
+
+		$response = $this->request($userId, $service, 'image/background-remove', $params, 'POST');
+		if (isset($response['error'])) {
+			throw new Exception((string)$response['error'], Http::STATUS_BAD_REQUEST);
+		}
+		$body = $this->responseBytes($response, 'Venice background removal');
+		$this->createQuotaUsageSafe($userId, Application::QUOTA_TYPE_IMAGE, 1, $service);
+
+		return ['data' => [['b64_json' => base64_encode($body)]]];
+	}
+
+	/**
+	 * Read the raw image bytes out of a Venice image endpoint response.
+	 *
+	 * @param array<string, mixed> $response
+	 * @throws Exception when no bytes were returned
+	 */
+	private function responseBytes(array $response, string $context): string
+	{
+		$body = $response['body'] ?? null;
+		if (is_resource($body)) {
+			$body = stream_get_contents($body);
+		}
+		if (!is_string($body) || $body === '') {
+			$this->logger->warning($context . ' returned no image bytes', ['response_type' => gettype($body)]);
+			throw new Exception($this->l10n->t('Unknown image generation error'), Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+		return $body;
+	}
+
+	private function createQuotaUsageSafe(?string $userId, int $type, int $amount, ServiceConfig $service): void
+	{
+		try {
+			$this->createQuotaUsage($userId ?? '', $type, $amount, $service);
+		} catch (DBException $e) {
+			$this->logger->warning('Could not create quota usage for user: ' . $userId . ' and quota type ' . $type . '. Error: ' . $e->getMessage(), ['app' => Application::APP_ID]);
+		}
+	}
 
 	/**
 	 * @param string|null $userId
@@ -1975,6 +2174,7 @@ class VeniceAPIService {
 			ServiceConfig::MODALITY_IMAGE => 'image',
 			ServiceConfig::MODALITY_STT => 'asr',
 			ServiceConfig::MODALITY_TTS => 'tts',
+			ServiceConfig::MODALITY_INPAINT => 'inpaint',
 			default => 'text',
 		};
 		$catalog = $this->getModalityCatalog($userId, $service, $type);

@@ -11,7 +11,9 @@ use OCA\VeniceApi\Capabilities;
 use OCA\VeniceApi\ConfigLexicon;
 use OCA\VeniceApi\Listener\TaskProcessingProviderListener;
 use OCA\VeniceApi\Notification\Notifier;
+use OCA\VeniceApi\TaskProcessing\ImageBackgroundRemoveTaskType;
 use OCA\VeniceApi\TaskProcessing\ImageToImageTaskType;
+use OCA\VeniceApi\TaskProcessing\ImageUpscaleTaskType;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -88,6 +90,9 @@ class Application extends App implements IBootstrap {
 		if (!class_exists('OCP\\TaskProcessing\\TaskTypes\\ImageToImage')) {
 			$context->registerTaskProcessingTaskType(ImageToImageTaskType::class);
 		}
+		// Nextcloud core has no task types for upscaling or background removal
+		$context->registerTaskProcessingTaskType(ImageUpscaleTaskType::class);
+		$context->registerTaskProcessingTaskType(ImageBackgroundRemoveTaskType::class);
 
 		$context->registerCapability(Capabilities::class);
 		$context->registerNotifierService(Notifier::class);
