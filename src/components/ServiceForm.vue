@@ -470,6 +470,7 @@ export default {
 				{ value: 'low', label: t('venice_api_nc_app', 'Low') },
 				{ value: 'medium', label: t('venice_api_nc_app', 'Medium') },
 				{ value: 'high', label: t('venice_api_nc_app', 'High') },
+				{ value: 'xhigh', label: t('venice_api_nc_app', 'Extra high') },
 				{ value: 'max', label: t('venice_api_nc_app', 'Max') },
 			]
 		},

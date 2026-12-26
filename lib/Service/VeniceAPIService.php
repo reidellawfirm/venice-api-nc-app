@@ -433,7 +433,7 @@ class VeniceAPIService {
 		if ($extraParams !== null) {
 			$params = array_merge($extraParams, $params);
 		}
-		$reasoningEffort = $this->resolveReasoningEffort($service, $modelParam);
+		$reasoningEffort = $this->resolveReasoningEffort($service, $modelParam, $userId);
 		if ($reasoningEffort !== null) {
 			$params['reasoning_effort'] = $reasoningEffort;
 		}
@@ -841,7 +841,7 @@ class VeniceAPIService {
 			$existing = is_array($params['venice_parameters'] ?? null) ? $params['venice_parameters'] : [];
 			$params['venice_parameters'] = array_merge($existing, $veniceParameters);
 		}
-		$reasoningEffort = $this->resolveReasoningEffort($service, $modelRequestParam);
+		$reasoningEffort = $this->resolveReasoningEffort($service, $modelRequestParam, $userId);
 		if ($reasoningEffort !== null) {
 			$params['reasoning_effort'] = $reasoningEffort;
 		}
@@ -2032,13 +2032,13 @@ class VeniceAPIService {
 	 *
 	 * Unknown models fall back to sending the configured value.
 	 */
-	private function resolveReasoningEffort(ServiceConfig $service, ?string $model): ?string
+	private function resolveReasoningEffort(ServiceConfig $service, ?string $model, ?string $userId = null): ?string
 	{
 		$configured = $service->getReasoningEffort();
 		if ($configured === '' || $model === null) {
 			return $configured === '' ? null : $configured;
 		}
-		$capabilities = $this->getModelCapabilities(null, $service, ServiceConfig::MODALITY_TEXT, $model);
+		$capabilities = $this->getModelCapabilities($userId, $service, ServiceConfig::MODALITY_TEXT, $model);
 		if ($capabilities === []) {
 			// the catalog is unknown (network issue, custom model): send as configured
 			return $configured;
