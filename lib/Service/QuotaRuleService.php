@@ -130,7 +130,7 @@ class QuotaRuleService {
 		}
 		$id = $this->quotaRuleMapper->addRule(0, 0, 0, 0, $serviceId);
 		$this->clearCache();
-		$this->eventDispatcher->dispatchTyped(Operation::QuotaRuleCreated->event('OpenAI quota rule %d was created for service %s', [
+		$this->eventDispatcher->dispatchTyped(Operation::QuotaRuleCreated->event('Venice AI quota rule %d was created for service %s', [
 			'ruleId' => $id,
 			'serviceId' => $serviceId,
 		]));
@@ -161,7 +161,7 @@ class QuotaRuleService {
 			$this->quotaUserMapper->setUsers($id, $rule['entities']);
 		} finally {
 			if ($exists) {
-				$this->eventDispatcher->dispatchTyped(Operation::QuotaRuleUpdated->event('OpenAI quota rule %d of service %s was updated: type %d, amount %d', [
+				$this->eventDispatcher->dispatchTyped(Operation::QuotaRuleUpdated->event('Venice AI quota rule %d of service %s was updated: type %d, amount %d', [
 					'ruleId' => $id,
 					'serviceId' => $rule['service_id'],
 					'type' => $rule['type'],
@@ -183,7 +183,7 @@ class QuotaRuleService {
 		$deleted = $this->quotaRuleMapper->deleteRule($id);
 		$this->clearCache();
 		if ($deleted > 0) {
-			$this->eventDispatcher->dispatchTyped(Operation::QuotaRuleDeleted->event('OpenAI quota rule %d was deleted', [
+			$this->eventDispatcher->dispatchTyped(Operation::QuotaRuleDeleted->event('Venice AI quota rule %d was deleted', [
 				'ruleId' => $id,
 			]));
 		}

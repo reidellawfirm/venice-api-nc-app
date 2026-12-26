@@ -103,10 +103,10 @@ class QuotaRuleController extends Controller {
 			$csv = fopen('php://memory', 'w');
 			try {
 				foreach ($result as $row) {
-					fputcsv($csv, $row);
+					fputcsv($csv, $row, ',', '"', '\\');
 				}
 				rewind($csv);
-				$this->eventDispatcher->dispatchTyped(Operation::QuotaUsageExported->event('OpenAI quota usage from %d to %d of quota type %d was exported for service %s', [
+				$this->eventDispatcher->dispatchTyped(Operation::QuotaUsageExported->event('Venice AI quota usage from %d to %d of quota type %d was exported for service %s', [
 					'startDate' => $startDate,
 					'endDate' => $endDate,
 					'type' => $type,

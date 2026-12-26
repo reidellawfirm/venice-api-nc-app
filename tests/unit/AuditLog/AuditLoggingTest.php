@@ -92,13 +92,13 @@ class AuditLoggingTest extends TestCase {
 	public function testServiceCreated(): void {
 		$service = $this->servicesService()->addService();
 
-		$this->assertSingleEvent(Operation::ServiceCreated, 'OpenAI service %s was created', ['serviceId' => $service->getId()]);
+		$this->assertSingleEvent(Operation::ServiceCreated, 'Venice AI service %s was created', ['serviceId' => $service->getId()]);
 	}
 
 	public function testServiceDeleted(): void {
 		$this->servicesService('[{"id":"s3"}]')->deleteService('s3');
 
-		$this->assertSingleEvent(Operation::ServiceDeleted, 'OpenAI service %s was deleted', ['serviceId' => 's3']);
+		$this->assertSingleEvent(Operation::ServiceDeleted, 'Venice AI service %s was deleted', ['serviceId' => 's3']);
 	}
 
 	public function testUnknownServiceDeletionIsNotLogged(): void {
@@ -113,7 +113,7 @@ class AuditLoggingTest extends TestCase {
 	public function testUserCredentialsUpdated(): void {
 		$this->servicesService('[{"id":"s1"}]')->setUserCredentials('alice', 's1', ['api_key' => 'secret-key']);
 
-		$this->assertSingleEvent(Operation::UserCredentialsUpdated, 'User %s updated their credentials for OpenAI service %s', [
+		$this->assertSingleEvent(Operation::UserCredentialsUpdated, 'User %s updated their credentials for Venice AI service %s', [
 			'userId' => 'alice',
 			'serviceId' => 's1',
 		]);
@@ -137,7 +137,7 @@ class AuditLoggingTest extends TestCase {
 
 		$this->serviceController($servicesService)->update('s1', ['name' => ServiceConfig::SECRET_PLACEHOLDER, 'text_model' => 'x']);
 
-		$this->assertSingleEvent(Operation::ServiceUpdated, 'OpenAI service %s was updated, submitted settings: %s', [
+		$this->assertSingleEvent(Operation::ServiceUpdated, 'Venice AI service %s was updated, submitted settings: %s', [
 			'serviceId' => 's1',
 			'submittedKeys' => 'name, text_model',
 		]);
@@ -153,7 +153,7 @@ class AuditLoggingTest extends TestCase {
 			'basic_password' => ServiceConfig::SECRET_PLACEHOLDER,
 		]);
 
-		$this->assertSingleEvent(Operation::ServiceCredentialsUpdated, 'OpenAI service %s was updated, submitted settings: %s', [
+		$this->assertSingleEvent(Operation::ServiceCredentialsUpdated, 'Venice AI service %s was updated, submitted settings: %s', [
 			'serviceId' => 's1',
 			'submittedKeys' => 'url, api_key',
 		]);
@@ -176,7 +176,7 @@ class AuditLoggingTest extends TestCase {
 
 		$this->serviceController($servicesService, $apiService)->autoDetectModalities('s1');
 
-		$this->assertSingleEvent(Operation::ServiceUpdated, 'OpenAI service %s was updated, changed keys: %s', [
+		$this->assertSingleEvent(Operation::ServiceUpdated, 'Venice AI service %s was updated, changed keys: %s', [
 			'serviceId' => 's1',
 			'changedKeys' => 'image_enabled, stt_enabled, tts_enabled',
 		]);
@@ -214,7 +214,7 @@ class AuditLoggingTest extends TestCase {
 
 		$this->quotaRuleService($quotaRuleMapper)->addRule('s1');
 
-		$this->assertSingleEvent(Operation::QuotaRuleCreated, 'OpenAI quota rule %d was created for service %s', [
+		$this->assertSingleEvent(Operation::QuotaRuleCreated, 'Venice AI quota rule %d was created for service %s', [
 			'ruleId' => 7,
 			'serviceId' => 's1',
 		]);
@@ -230,7 +230,7 @@ class AuditLoggingTest extends TestCase {
 			'entities' => [],
 		]);
 
-		$this->assertSingleEvent(Operation::QuotaRuleUpdated, 'OpenAI quota rule %d of service %s was updated: type %d, amount %d', [
+		$this->assertSingleEvent(Operation::QuotaRuleUpdated, 'Venice AI quota rule %d of service %s was updated: type %d, amount %d', [
 			'ruleId' => 7,
 			'serviceId' => 's1',
 			'type' => 0,
@@ -290,7 +290,7 @@ class AuditLoggingTest extends TestCase {
 	public function testQuotaRuleDeleted(): void {
 		$this->quotaRuleService($this->existingRuleMapper())->deleteRule(7);
 
-		$this->assertSingleEvent(Operation::QuotaRuleDeleted, 'OpenAI quota rule %d was deleted', ['ruleId' => 7]);
+		$this->assertSingleEvent(Operation::QuotaRuleDeleted, 'Venice AI quota rule %d was deleted', ['ruleId' => 7]);
 	}
 
 	public function testUnknownQuotaRuleDeletionIsNotLogged(): void {
@@ -314,7 +314,7 @@ class AuditLoggingTest extends TestCase {
 
 		$controller->getQuotaUsage(100, 200, 0);
 
-		$this->assertSingleEvent(Operation::QuotaUsageExported, 'OpenAI quota usage from %d to %d of quota type %d was exported for service %s', [
+		$this->assertSingleEvent(Operation::QuotaUsageExported, 'Venice AI quota usage from %d to %d of quota type %d was exported for service %s', [
 			'startDate' => 100,
 			'endDate' => 200,
 			'type' => 0,

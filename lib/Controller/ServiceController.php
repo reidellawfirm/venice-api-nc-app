@@ -109,7 +109,7 @@ class ServiceController extends Controller {
 				&& !(in_array($key, ServiceConfig::SECRET_PROPERTIES, true) && $value === ServiceConfig::SECRET_PLACEHOLDER),
 			ARRAY_FILTER_USE_BOTH,
 		));
-		$this->eventDispatcher->dispatchTyped($operation->event('OpenAI service %s was updated, submitted settings: %s', [
+		$this->eventDispatcher->dispatchTyped($operation->event('Venice AI service %s was updated, submitted settings: %s', [
 			'serviceId' => $id,
 			'submittedKeys' => implode(', ', $submittedKeys),
 		]));
@@ -155,7 +155,7 @@ class ServiceController extends Controller {
 		try {
 			$service = $this->servicesService->getServiceOrFail($id);
 			$detected = $this->openAiAPIService->autoDetectModalities($service);
-			$this->eventDispatcher->dispatchTyped(Operation::ServiceUpdated->event('OpenAI service %s was updated, changed keys: %s', [
+			$this->eventDispatcher->dispatchTyped(Operation::ServiceUpdated->event('Venice AI service %s was updated, changed keys: %s', [
 				'serviceId' => $id,
 				'changedKeys' => implode(', ', array_keys($detected)),
 			]));

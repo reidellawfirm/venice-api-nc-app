@@ -1239,7 +1239,7 @@ class VeniceAPIService {
 		$apiResponse = $this->request($userId, $service, 'images/generations', $params, 'POST');
 
 		if (!isset($apiResponse['data']) || !is_array($apiResponse['data'])) {
-			$this->logger->warning('OpenAI image generation error', ['api_response' => $apiResponse]);
+			$this->logger->warning('Venice image generation error', ['api_response' => $apiResponse]);
 			throw new Exception($this->l10n->t('Unknown image generation error'), Http::STATUS_INTERNAL_SERVER_ERROR);
 		} else {
 			try {
@@ -1324,7 +1324,7 @@ class VeniceAPIService {
 		}
 
 		if (!isset($apiResponse['data']) || !is_array($apiResponse['data'])) {
-			$this->logger->warning('OpenAI image edit error', ['api_response' => $apiResponse]);
+			$this->logger->warning('Venice image edit error', ['api_response' => $apiResponse]);
 			throw new Exception($this->l10n->t('Unknown image generation error'), Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 

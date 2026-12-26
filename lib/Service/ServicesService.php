@@ -172,7 +172,7 @@ class ServicesService {
 		$services[] = ServiceConfig::fromArray($this->generateId(), $values);
 		$this->storeServices($services);
 		$service = $this->getServiceOrFail(end($services)->getId());
-		$this->eventDispatcher->dispatchTyped(Operation::ServiceCreated->event('OpenAI service %s was created', [
+		$this->eventDispatcher->dispatchTyped(Operation::ServiceCreated->event('Venice AI service %s was created', [
 			'serviceId' => $service->getId(),
 		]));
 		return $service;
@@ -228,7 +228,7 @@ class ServicesService {
 		}
 		$this->deleteAllUserCredentials($id);
 		$this->deleteQuotaRules($id);
-		$this->eventDispatcher->dispatchTyped(Operation::ServiceDeleted->event('OpenAI service %s was deleted', [
+		$this->eventDispatcher->dispatchTyped(Operation::ServiceDeleted->event('Venice AI service %s was deleted', [
 			'serviceId' => $id,
 		]));
 	}
@@ -395,7 +395,7 @@ class ServicesService {
 				lazy: true,
 			);
 		}
-		$this->eventDispatcher->dispatchTyped(Operation::UserCredentialsUpdated->event('User %s updated their credentials for OpenAI service %s', [
+		$this->eventDispatcher->dispatchTyped(Operation::UserCredentialsUpdated->event('User %s updated their credentials for Venice AI service %s', [
 			'userId' => $userId,
 			'serviceId' => $serviceId,
 		]));
