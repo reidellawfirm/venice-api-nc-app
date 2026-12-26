@@ -1,0 +1,10 @@
+data: {"id":"chatcmpl-a8618bbbbaa342e7a0fcc12190a7d682","choices":[{"index":0,"delta":{"content":"the parser works.","role":"assistant","reasoning_content":null}}],"created":1798261203,"model":"kimi-k3","object":"chat.completion.chunk"}
+
+data: {"id":"chatcmpl-a8618bbbbaa342e7a0fcc12190a7d682","choices":[{"index":0,"delta":{"content":"","reasoning_content":null}}],"created":1798261203,"model":"kimi-k3","object":"chat.completion.chunk"}
+
+data: {"id":"chatcmpl-a8618bbbbaa342e7a0fcc12190a7d682","choices":[{"index":0,"delta":{"reasoning_content":null},"finish_reason":"stop"}],"created":1798261203,"model":"kimi-k3","object":"chat.completion.chunk"}
+
+data: {"id":"chatcmpl-a8618bbbbaa342e7a0fcc12190a7d682","choices":[],"created":1798261203,"model":"kimi-k3","object":"chat.completion.chunk","usage":{"prompt_tokens":1663,"completion_tokens":11,"total_tokens":1674,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"accepted_prediction_tokens":10,"audio_tokens":0,"reasoning_tokens":0,"rejected_prediction_tokens":6}},"cost":{"usd":0.0064424999999999994,"diem":0}}
+
+data: [DONE]
+
