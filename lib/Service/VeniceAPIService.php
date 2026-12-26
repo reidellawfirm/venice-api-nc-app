@@ -1281,16 +1281,8 @@ class VeniceAPIService {
 
 		$modelParam = $this->modelParam($service, $model, Application::DEFAULT_IMAGE_MODEL_ID);
 
-		if ($service->isUsingOpenRouter()) {
-			$apiResponse = $this->requestOpenRouterImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
-		} elseif ($service->isUsingIonos()) {
-			$apiResponse = $this->requestIonosImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
-		} elseif ($this->isLocalAIService($service)) {
-			$apiResponse = $this->requestLocalAiImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
-		} else {
-			// Default to OpenAI
-			$apiResponse = $this->requestVeniceImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
-		}
+		// Venice is the only supported service
+		$apiResponse = $this->requestVeniceImageEdit($userId, $service, $prompt, $images, $modelParam, $size);
 
 		if (!isset($apiResponse['data']) || !is_array($apiResponse['data'])) {
 			$this->logger->warning('OpenAI image edit error', ['api_response' => $apiResponse]);
@@ -2057,7 +2049,7 @@ class VeniceAPIService {
 				'model' => 'invalid-model',
 				'file' => ['name' => 'file', 'contents' => 'a', 'filename' => 'file.mp3'],
 			];
-			$this->request(null, $service, 'audio/translations', $params, 'POST', 'multipart/form-data', logErrors: false);
+			$this->request(null, $service, 'audio/transcriptions', $params, 'POST', 'multipart/form-data', logErrors: false);
 		} catch (Exception $e) {
 			return $e->getCode() !== Http::STATUS_NOT_FOUND && $e->getCode() !== Http::STATUS_UNAUTHORIZED;
 		}
