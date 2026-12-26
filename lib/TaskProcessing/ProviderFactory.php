@@ -75,10 +75,12 @@ class ProviderFactory {
 	 * @return IProvider[]
 	 */
 	private function getTextProviders(ServiceConfig $service, string $model): array {
+		$supportsTools = $this->openAiAPIService->modelSupports(null, $service, $model, 'supportsFunctionCalling');
+		$supportsVision = $this->openAiAPIService->modelSupports(null, $service, $model, 'supportsVision');
+		$supportsAudio = $this->openAiAPIService->modelSupports(null, $service, $model, 'supportsAudioInput');
 		$providers = [
 			new TextToTextProvider($this->openAiAPIService, $this->l, $service, $model),
 			new TextToTextChatProvider($this->openAiAPIService, $this->l, $service, $model),
-			new TextToTextChatWithToolsProvider($this->openAiAPIService, $this->l, $service, $model),
 			new SummaryProvider($this->openAiAPIService, $this->l, $this->chunkService, $service, $model),
 			new HeadlineProvider($this->openAiAPIService, $this->l, $service, $model),
 			new TopicsProvider($this->openAiAPIService, $this->l, $this->chunkService, $this->logger, $service, $model),
@@ -88,10 +90,16 @@ class ProviderFactory {
 			new EmojiProvider($this->openAiAPIService, $this->l, $service, $model),
 			new ChangeToneProvider($this->openAiAPIService, $this->l, $this->chunkService, $service, $model),
 			new ProofreadProvider($this->openAiAPIService, $this->l, $this->chunkService, $service, $model),
-			new MultimodalChatWithToolsProvider(
-				$this->openAiAPIService, $this->l, $this->logger, $this->watermarkingService, $service, $model,
-			),
 		];
+		// Tool calling and multimodal chat need a model that advertises the capability
+		if ($supportsTools) {
+			$providers[] = new TextToTextChatWithToolsProvider(
+				$this->openAiAPIService, $this->l, $service, $model,
+			);
+			$providers[] = new MultimodalChatWithToolsProvider(
+				$this->openAiAPIService, $this->l, $this->logger, $this->watermarkingService, $service, $model,
+			);
+		}
 		if ($service->getTranslationEnabled()) {
 			$providers[] = new TranslateProvider(
 				$this->openAiAPIService, $this->l, $this->translateService, $service, $model,
@@ -102,7 +110,7 @@ class ProviderFactory {
 				$this->openAiAPIService, $this->l, $this->chunkService, $service, $model,
 			);
 		}
-		if ($service->getMultimodalImageEnabled()) {
+		if ($service->getMultimodalImageEnabled() && $supportsVision) {
 			$providers[] = new ImageToTextOcrProvider($this->openAiAPIService, $this->l, $this->logger, $service, $model);
 			$providers[] = new AnalyzeImagesProvider($this->openAiAPIService, $this->l, $this->logger, $service, $model);
 		}

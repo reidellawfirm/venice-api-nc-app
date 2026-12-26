@@ -2038,6 +2038,80 @@ class VeniceAPIService {
 	}
 
 	/**
+	 * Capability flags of one selected model, read from the Venice catalog.
+	 *
+	 * The catalog is cached per service and modality for an hour so provider
+	 * registration does not hit the network on every task. Unknown models and
+	 * catalog failures fall back to permissive defaults so that a transient
+	 * network problem never hides a working provider.
+	 *
+	 * @return array<string, mixed> capabilities of the model (empty on failure)
+	 */
+	public function getModelCapabilities(?string $userId, ServiceConfig $service, string $modality, string $model): array
+	{
+		$type = match ($modality) {
+			ServiceConfig::MODALITY_IMAGE => 'image',
+			ServiceConfig::MODALITY_STT => 'asr',
+			ServiceConfig::MODALITY_TTS => 'tts',
+			default => 'text',
+		};
+		$catalog = $this->getModalityCatalog($userId, $service, $type);
+		$entry = $catalog[$model] ?? null;
+		if (!is_array($entry)) {
+			return [];
+		}
+		$capabilities = $entry['model_spec']['capabilities'] ?? null;
+		return is_array($capabilities) ? $capabilities : [];
+	}
+
+	/**
+	 * The model catalog of one modality, cached for an hour.
+	 *
+	 * @return array<string, array<string, mixed>> models keyed by id
+	 */
+	private function getModalityCatalog(?string $userId, ServiceConfig $service, string $type): array
+	{
+		$cache = $this->cacheFactory->createLocal(Application::APP_ID);
+		$cacheKey = 'venice_catalog_' . $service->getId() . '_' . $type;
+		$cached = $cache->get($cacheKey);
+		if (is_array($cached)) {
+			return $cached;
+		}
+		$models = [];
+		try {
+			$response = $this->request($userId, $service, 'models', ['type' => $type], 'GET', null, false);
+			$list = $response['data'] ?? null;
+			if (is_array($list)) {
+				foreach ($list as $model) {
+					if (is_array($model) && isset($model['id']) && is_string($model['id'])) {
+						$models[$model['id']] = $model;
+					}
+				}
+			}
+		} catch (Exception $e) {
+			$this->logger->debug('Could not fetch the ' . $type . ' model catalog: ' . $e->getMessage(), ['app' => Application::APP_ID]);
+			return [];
+		}
+		if ($models !== []) {
+			$cache->set($cacheKey, $models, 3600);
+		} 
+		return $models;
+	}
+
+	/**
+	 * Whether a text model supports a capability, defaulting to true when the
+	 * catalog does not know the model.
+	 */
+	public function modelSupports(?string $userId, ServiceConfig $service, string $model, string $capability): bool
+	{
+		$capabilities = $this->getModelCapabilities($userId, $service, ServiceConfig::MODALITY_TEXT, $model);
+		if ($capabilities === [] || !array_key_exists($capability, $capabilities)) {
+			return true;
+		}
+		return (bool)$capabilities[$capability];
+	}
+
+	/**
 	 * Check whether a service can transcribe audio
 	 */
 	public function isSTTAvailable(ServiceConfig $service): bool {
