@@ -44,7 +44,28 @@ Editable from the admin settings, validated by `ServiceConfig::PROPERTY_TYPES`:
 | `venice_x_search` | boolean — sent as `venice_parameters.enable_x_search` |
 | `venice_web_scraping` | boolean — sent as `venice_parameters.enable_web_scraping` |
 | `venice_include_system_prompt` | boolean (default true) — when false sends `venice_parameters.include_venice_system_prompt: false` |
-| `reasoning_effort` | `''` (model default) or `none`/`minimal`/`low`/`medium`/`high`/`xhigh`/`max` — sent as `reasoning_effort` |
+| `reasoning_effort` | `''` (model default) or `none`/`minimal`/`low`/`medium`/`high`/`xhigh`/`max` — sent as `reasoning_effort` only when the model advertises `supportsReasoningEffort` and lists the value in `reasoningEffortOptions` (see below) |
+
+## Reasoning effort validation
+
+Venice models differ in whether they accept a reasoning effort at all and which values they
+accept. The admin configures one value for the whole service; each request then resolves it
+per model against the cached catalog (`/models?type=text`):
+
+| Model catalog state | What is sent |
+|---|---|
+| `supportsReasoningEffort` is false or missing | nothing — the model keeps its own default |
+| `supportsReasoningEffort` true and `reasoningEffortOptions` lists the configured value | the configured value |
+| `supportsReasoningEffort` true and the list does not contain the value | nothing, with a debug log naming the supported values |
+| `supportsReasoningEffort` true but no options list | the configured value |
+| Catalog unknown (network failure, custom model) | the configured value |
+
+For reference, as of 2026-12-26: 103 of 149 text models advertise
+`supportsReasoningEffort`, some of them with a `defaultReasoningEffort`; for example `kimi-k3`
+allows `none`, `low`, `high`, `max`.
+
+Providers that call the chat stream also return the model's reasoning as the optional
+`reasoning` output shape when the model emits `reasoning_content`.
 
 ## Quota rules
 
