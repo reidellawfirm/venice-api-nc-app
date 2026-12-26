@@ -645,6 +645,9 @@ export default {
 					supportsReasoning: !!capabilities.supportsReasoning,
 					supportsAudioInput: !!capabilities.supportsAudioInput,
 					supportsWebSearch: !!capabilities.supportsWebSearch,
+					supportsReasoningEffort: !!capabilities.supportsReasoningEffort,
+					reasoningEffortOptions: capabilities.reasoningEffortOptions ?? null,
+					defaultReasoningEffort: capabilities.defaultReasoningEffort ?? null,
 				}
 			}
 			return metadata

@@ -27,8 +27,8 @@
 				<span v-if="model.meta?.supportsVision" class="model-selector__badge" :title="t('venice_api_nc_app', 'Supports image input')">
 					{{ t('venice_api_nc_app', 'Vision') }}
 				</span>
-				<span v-if="model.meta?.supportsReasoning" class="model-selector__badge" :title="t('venice_api_nc_app', 'Supports reasoning effort')">
-					{{ t('venice_api_nc_app', 'Reasoning') }}
+				<span v-if="model.meta?.supportsReasoning" class="model-selector__badge" :title="reasoningTitle(model.meta)">
+					{{ reasoningBadge(model.meta) }}
 				</span>
 				<span v-if="model.meta?.supportsAudioInput" class="model-selector__badge" :title="t('venice_api_nc_app', 'Supports audio input')">
 					{{ t('venice_api_nc_app', 'Audio') }}
@@ -108,6 +108,21 @@ export default {
 		},
 		contextLengthTitle(meta) {
 			return t('venice_api_nc_app', 'Context window: {tokens} tokens', { tokens: meta.contextLength })
+		},
+		reasoningBadge(meta) {
+			if (meta.defaultReasoningEffort) {
+				return t('venice_api_nc_app', 'Reasoning: {default}', { default: meta.defaultReasoningEffort })
+			}
+			return t('venice_api_nc_app', 'Reasoning')
+		},
+		reasoningTitle(meta) {
+			if (Array.isArray(meta.reasoningEffortOptions) && meta.reasoningEffortOptions.length > 0) {
+				return t('venice_api_nc_app', 'Supports reasoning effort. Default: {default}. Accepted values: {values}', {
+					default: meta.defaultReasoningEffort ?? t('venice_api_nc_app', 'none specified'),
+					values: meta.reasoningEffortOptions.join(', '),
+				})
+			}
+			return t('venice_api_nc_app', 'Supports reasoning but does not accept a reasoning effort level')
 		},
 		priceText(meta) {
 			const input = meta.inputPrice
