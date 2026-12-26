@@ -283,10 +283,10 @@ class ServiceConfig implements JsonSerializable {
 			return $this->name;
 		}
 		if ($this->isUsingOpenAi()) {
-			return 'OpenAI';
+			return 'Venice AI';
 		}
 		$host = parse_url($this->url, PHP_URL_HOST);
-		return is_string($host) && $host !== '' ? $host : 'LocalAI';
+		return is_string($host) && $host !== '' ? $host : 'Venice AI';
 	}
 
 	/**
