@@ -1193,34 +1193,50 @@ class VeniceAPIService {
 		?string $model,
 		string $size,
 	): array {
+		if (count($images) === 0) {
+			throw new UserFacingProcessingException(
+				'No input image for image editing',
+				0,
+				null,
+				$this->l10n->t('An input image is required for image editing.'),
+			);
+		}
+
+		// Venice has no /images/edits endpoint: image editing lives at
+		// /image/edit, takes a single image as a data URI in the JSON body, and
+		// answers with the edited image bytes instead of an OpenAI style
+		// {"data": [{"b64_json": ...}]} envelope.
+		$image = $images[0];
+		$mimeType = is_string($image['mimeType'] ?? null) && $image['mimeType'] !== ''
+			? $image['mimeType']
+			: 'image/png';
 		$params = [
 			'prompt' => $prompt,
-			'size' => $size,
-			'n' => 1,
+			'image' => 'data:' . $mimeType . ';base64,' . base64_encode($image['content']),
 		];
 		if ($model !== null) {
 			$params['model'] = $model;
 		}
-		foreach ($images as $index => $image) {
-			$mimeType = $image['mimeType'];
-			$extension = match ($mimeType) {
-				'image/jpeg' => 'jpg',
-				'image/webp' => 'webp',
-				'image/gif' => 'gif',
-				default => 'png',
-			};
-			$name = 'image_' . ($index);
-			$params[$name] = [
-				'name' => 'image[]',
-				'contents' => $image['content'],
-				'filename' => $name . '.' . $extension,
-				'headers' => [
-					'Content-Type' => $mimeType,
-				],
-			];
+
+		$response = $this->request($userId, $service, 'image/edit', $params, 'POST');
+		if (isset($response['error'])) {
+			throw new Exception((string)$response['error'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->request($userId, $service, 'images/edits', $params, 'POST', 'multipart/form-data');
+		$body = $response['body'] ?? null;
+		if (is_resource($body)) {
+			$body = stream_get_contents($body);
+		}
+		if (!is_string($body) || $body === '') {
+			$this->logger->warning('Venice image edit returned no image bytes', ['response_type' => gettype($body)]);
+			throw new Exception($this->l10n->t('Unknown image generation error'), Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return [
+			'data' => [
+				['b64_json' => base64_encode($body)],
+			],
+		];
 	}
 
 	/**
