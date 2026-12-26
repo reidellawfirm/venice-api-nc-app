@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\VeniceApi\Tests\Unit\Provider;
 
-use OCA\VeniceApi\AppInfo\Application;
 use OCA\VeniceApi\Service\VeniceAPIService;
 use OCA\VeniceApi\Service\ServiceConfig;
 use OCA\VeniceApi\Service\WatermarkingService;
@@ -17,13 +16,15 @@ use OCA\VeniceApi\TaskProcessing\ImageToImageProvider;
 use OCP\Files\File;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
-use OCP\TaskProcessing\Exception\UserFacingProcessingException;
 use OCP\TaskProcessing\FileShaped;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Venice image editing takes aspect_ratio, resolution and quality instead of a
+ * pixel size, so the provider only forwards those three optional inputs.
+ */
 class ImageToImageProviderSizeTest extends TestCase {
 	/** @var VeniceAPIService&MockObject */
 	private VeniceAPIService $openAiAPIService;
@@ -40,38 +41,8 @@ class ImageToImageProviderSizeTest extends TestCase {
 		);
 	}
 
-	#[DataProvider('gptImage1InvalidSizeProvider')]
-	public function testGptImage1RejectsInvalidSize(string $size): void {
-		$provider = $this->createProvider(
-			ServiceConfig::fromArray('openai', []),
-			Application::DEFAULT_IMAGE_MODEL_ID,
-		);
-
-		$this->openAiAPIService->expects($this->never())->method('requestImageEdit');
-		$this->expectException(UserFacingProcessingException::class);
-
-		$provider->process('user', $this->validInput(['size' => $size]), static fn () => null);
-	}
-
-	/**
-	 * @return list<list{string}>
-	 */
-	public static function gptImage1InvalidSizeProvider(): array {
-		return [
-			['512x512'],
-			['2048x2048'],
-			['1024x1792'],
-			['1792x1024'],
-			['256x256'],
-		];
-	}
-
-	#[DataProvider('gptImage1ValidSizeProvider')]
-	public function testGptImage1AcceptsValidSize(string $size): void {
-		$provider = $this->createProvider(
-			ServiceConfig::fromArray('openai', []),
-			'gpt-image-1',
-		);
+	public function testVeniceEditOptionsAreForwarded(): void {
+		$provider = $this->createProvider(ServiceConfig::fromArray('venice', []), 'firered-image-edit');
 
 		$this->openAiAPIService->expects($this->once())
 			->method('requestImageEdit')
@@ -80,65 +51,25 @@ class ImageToImageProviderSizeTest extends TestCase {
 				$this->isInstanceOf(ServiceConfig::class),
 				'edit me',
 				$this->isType('array'),
-				'gpt-image-1',
-				$size,
+				'firered-image-edit',
+				'16:9',
+				'2K',
+				'high',
 			)
 			->willReturn(['data' => [['b64_json' => base64_encode('img')]]]);
 
-		$result = $provider->process('user', $this->validInput(['size' => $size]), static fn () => null);
+		$result = $provider->process('user', $this->validInput([
+			'aspect_ratio' => '16:9',
+			'resolution' => '2K',
+			'quality' => 'high',
+		]), static fn () => null);
+
 		$this->assertInstanceOf(FileShaped::class, $result['output']);
 		$this->assertSame('img', $result['output']->getData());
-		$this->assertSame('', $result['output']->getExtension());
 	}
 
-	/**
-	 * @return list<list{string}>
-	 */
-	public static function gptImage1ValidSizeProvider(): array {
-		return [
-			['1024x1024'],
-			['1024x1536'],
-			['1536x1024'],
-		];
-	}
-
-	#[DataProvider('ionosInvalidSizeProvider')]
-	public function testIonosRejectsInvalidSize(string $size): void {
-		$provider = $this->createProvider(
-			ServiceConfig::fromArray('ionos', [
-				'url' => 'https://openai.inference.de-txl.ionos.com/v1',
-			]),
-			'black-forest-labs/FLUX.2-Klein-4b',
-		);
-
-		$this->openAiAPIService->expects($this->never())->method('requestImageEdit');
-		$this->expectException(UserFacingProcessingException::class);
-
-		$provider->process('user', $this->validInput(['size' => $size]), static fn () => null);
-	}
-
-	/**
-	 * @return list<list{string}>
-	 */
-	public static function ionosInvalidSizeProvider(): array {
-		return [
-			['2049x1024'],
-			['1024x2049'],
-			['1025x1024'],
-			['1000x1000'],
-			['32x32'],
-			['4096x4096'],
-		];
-	}
-
-	#[DataProvider('ionosValidSizeProvider')]
-	public function testIonosAcceptsValidSize(string $size): void {
-		$provider = $this->createProvider(
-			ServiceConfig::fromArray('ionos', [
-				'url' => 'https://openai.inference.de-txl.ionos.com/v1',
-			]),
-			'black-forest-labs/FLUX.2-Klein-4b',
-		);
+	public function testVeniceEditOptionsDefaultToNull(): void {
+		$provider = $this->createProvider(ServiceConfig::fromArray('venice', []), 'firered-image-edit');
 
 		$this->openAiAPIService->expects($this->once())
 			->method('requestImageEdit')
@@ -147,42 +78,38 @@ class ImageToImageProviderSizeTest extends TestCase {
 				$this->isInstanceOf(ServiceConfig::class),
 				'edit me',
 				$this->isType('array'),
-				'black-forest-labs/FLUX.2-Klein-4b',
-				$size,
+				'firered-image-edit',
+				null,
+				null,
+				null,
 			)
 			->willReturn(['data' => [['b64_json' => base64_encode('img')]]]);
 
-		$result = $provider->process('user', $this->validInput(['size' => $size]), static fn () => null);
-		$this->assertInstanceOf(FileShaped::class, $result['output']);
-		$this->assertSame('img', $result['output']->getData());
-		$this->assertSame('', $result['output']->getExtension());
+		$provider->process('user', $this->validInput(), static fn () => null);
 	}
 
-	/**
-	 * @return list<list{string}>
-	 */
-	public static function ionosValidSizeProvider(): array {
-		return [
-			['1024x1024'],
-			['2048x2048'],
-			['2048x1152'],
-			['64x64'],
-			['1536x1024'],
-		];
-	}
+	public function testBlankEditOptionsAreTreatedAsUnset(): void {
+		$provider = $this->createProvider(ServiceConfig::fromArray('venice', []), 'firered-image-edit');
 
-	public function testOtherServicesKeepMaxDimensionLimit(): void {
-		$provider = $this->createProvider(
-			ServiceConfig::fromArray('localai', [
-				'url' => 'http://localhost:8080/v1',
-			]),
-			'my-image-model',
-		);
+		$this->openAiAPIService->expects($this->once())
+			->method('requestImageEdit')
+			->with(
+				'user',
+				$this->isInstanceOf(ServiceConfig::class),
+				'edit me',
+				$this->isType('array'),
+				'firered-image-edit',
+				null,
+				null,
+				null,
+			)
+			->willReturn(['data' => [['b64_json' => base64_encode('img')]]]);
 
-		$this->openAiAPIService->expects($this->never())->method('requestImageEdit');
-		$this->expectException(UserFacingProcessingException::class);
-
-		$provider->process('user', $this->validInput(['size' => '4097x1024']), static fn () => null);
+		$provider->process('user', $this->validInput([
+			'aspect_ratio' => '  ',
+			'resolution' => '',
+			'quality' => ' ',
+		]), static fn () => null);
 	}
 
 	private function createProvider(ServiceConfig $service, string $model): ImageToImageProvider {

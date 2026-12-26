@@ -304,7 +304,7 @@ class AuditLoggingTest extends TestCase {
 
 		$service->setAdminConfig(['usage_storage_time' => 30]);
 
-		$this->assertSingleEvent(Operation::AdminConfigUpdated, 'OpenAI admin settings were changed: %s', ['changedKeys' => 'usage_storage_time']);
+		$this->assertSingleEvent(Operation::AdminConfigUpdated, 'Venice AI admin settings were changed: %s', ['changedKeys' => 'usage_storage_time']);
 	}
 
 	public function testQuotaUsageExported(): void {

@@ -16,13 +16,10 @@ use PHPUnit\Framework\TestCase;
 class ServiceConfigTest extends TestCase {
 	public static function transcriptionChunkProvider(): array {
 		return [
-			'OpenAI by default' => ['', 3958],
-			'OpenAI' => ['https://api.openai.com/v1', 3958],
-			'Eden AI' => ['https://api.edenai.run/v3', 3958],
-			'Eden AI EU' => ['https://api.eu.edenai.run/v3', 3958],
-			'Mistral' => ['https://api.mistral.ai/v1', 55 * 60],
-			'IONOS' => ['https://openai.inference.de-txl.ionos.com/v1', 9 * 60],
-			'OpenRouter' => ['https://openrouter.ai/api/v1', 5 * 60],
+			// The empty URL means the default service, which is Venice
+			'Venice by default' => ['', 3958],
+			'Venice' => ['https://api.venice.ai/api/v1', 3958],
+			// Services that are not the default one keep the generic chunking
 			'other service' => ['http://localai:8080/v1', 5 * 60],
 		];
 	}
@@ -36,12 +33,9 @@ class ServiceConfigTest extends TestCase {
 
 	public static function transcriptionUploadLimitProvider(): array {
 		return [
-			'OpenAI by default' => ['', 25 * 1000 * 1000],
-			'OpenAI' => ['https://api.openai.com/v1', 25 * 1000 * 1000],
-			'Eden AI' => ['https://api.edenai.run/v3', 100 * 1000 * 1000],
-			'Eden AI EU' => ['https://api.eu.edenai.run/v3', 100 * 1000 * 1000],
-			'IONOS' => ['https://openai.inference.de-txl.ionos.com/v1', 15 * 1024 * 1024],
-			'Mistral' => ['https://api.mistral.ai/v1', null],
+			// The empty URL means the default service, which is Venice
+			'Venice by default' => ['', 25 * 1000 * 1000],
+			'Venice' => ['https://api.venice.ai/api/v1', 25 * 1000 * 1000],
 			'other service' => ['http://localai:8080/v1', null],
 		];
 	}

@@ -5,3 +5,5 @@
 *.log
 
 js/*.map
+/vendor-bin/*/vendor/
+/tests/.phpunit.result.cache
