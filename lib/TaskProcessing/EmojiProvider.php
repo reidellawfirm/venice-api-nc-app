@@ -79,7 +79,13 @@ class EmojiProvider implements ISynchronousProvider {
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOptionalOutputShapeEnumValues(): array {
@@ -102,10 +108,12 @@ class EmojiProvider implements ISynchronousProvider {
 
 		$model = $this->model;
 
+		$reasoning = [];
 		try {
 			if ($this->service->isUsingOpenAi() || $this->service->getChatEndpointEnabled()) {
-				$completion = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $prompt, null, null, 1, $maxTokens);
-				$completion = $completion['messages'];
+				$returnValue = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $prompt, null, null, 1, $maxTokens);
+				$completion = $returnValue['messages'];
+				$reasoning = $returnValue['reasoning_messages'] ?? [];
 			} else {
 				$completion = $this->openAiAPIService->createCompletion($userId, $this->service, $prompt, 1, $model, $maxTokens);
 			}
@@ -117,7 +125,10 @@ class EmojiProvider implements ISynchronousProvider {
 		if (count($completion) > 0) {
 			$endTime = time();
 			$this->openAiAPIService->updateExpTextProcessingTime($endTime - $startTime, $this->service);
-			return ['output' => array_pop($completion)];
+			return [
+				'output' => array_pop($completion),
+				'reasoning' => count($reasoning) > 0 ? array_pop($reasoning) : '',
+			];
 		}
 
 		throw new ProcessingException('No result in Venice AI response.');

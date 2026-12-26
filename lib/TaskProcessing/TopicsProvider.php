@@ -83,7 +83,13 @@ class TopicsProvider implements ISynchronousProvider {
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOptionalOutputShapeEnumValues(): array {
@@ -107,6 +113,7 @@ class TopicsProvider implements ISynchronousProvider {
 		$prompts = $this->chunkService->chunkSplitPrompt($this->service, $prompt);
 		$newNumChunks = count($prompts);
 		$progress = 0.0;
+		$fullReasoning = '';
 		$firstRun = true;
 		do {
 			// Make sure to run again if there is more than one chunk after the first run to remove duplicates
@@ -129,6 +136,10 @@ class TopicsProvider implements ISynchronousProvider {
 					foreach ($prompts as $p) {
 						$completion = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $p, $topicsSystemPrompt, null, 1, $maxTokens);
 						$completions[] = $completion['messages'];
+						$chunkReasoning = $completion['reasoning_messages'] ?? [];
+						if (count($chunkReasoning) > 0) {
+							$fullReasoning .= array_pop($chunkReasoning);
+						}
 						$progress += $increase;
 						$running = $reportProgress($progress);
 						if (!$running) {
@@ -167,12 +178,14 @@ class TopicsProvider implements ISynchronousProvider {
 			$topics = implode(', ', $completionStrings);
 
 			$prompts = $this->chunkService->chunkSplitPrompt($this->service, $topics);
-			$this->logger->error('TopicsProvider(dsadsaads): ' . $topics);
 			$newNumChunks = count($prompts);
 		} while ($oldNumChunks > $newNumChunks || $runAgain);
 
 		$endTime = time();
 		$this->openAiAPIService->updateExpTextProcessingTime($endTime - $startTime, $this->service);
-		return ['output' => $topics];
+		return [
+			'output' => $topics,
+			'reasoning' => $fullReasoning,
+		];
 	}
 }

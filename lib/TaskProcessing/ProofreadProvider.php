@@ -94,7 +94,13 @@ class ProofreadProvider implements ISynchronousProvider {
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOptionalOutputShapeEnumValues(): array {
@@ -123,14 +129,17 @@ class ProofreadProvider implements ISynchronousProvider {
 
 		$chunks = $this->chunkService->chunkSplitPrompt($this->service, $textInput, true, $maxTokens);
 		$result = '';
+		$fullReasoning = '';
 		$increase = 1.0 / ((float)count($chunks) + 1.0);
 		$progress = 0.0;
 
 		foreach ($chunks as $textInput) {
+			$reasoning = [];
 			try {
 				if ($this->service->isUsingOpenAi() || $this->service->getChatEndpointEnabled()) {
-					$completion = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $textInput, $systemPrompt, null, 1, $maxTokens);
-					$completion = $completion['messages'];
+					$returnValue = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $textInput, $systemPrompt, null, 1, $maxTokens);
+					$completion = $returnValue['messages'];
+					$reasoning = $returnValue['reasoning_messages'] ?? [];
 				} else {
 					$prompt = $systemPrompt . ' Here is the text:' . "\n\n" . $textInput;
 					$completion = $this->openAiAPIService->createCompletion($userId, $this->service, $prompt, 1, $model, $maxTokens);
@@ -139,6 +148,9 @@ class ProofreadProvider implements ISynchronousProvider {
 				throw $e;
 			} catch (\Throwable $e) {
 				throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
+			}
+			if (count($reasoning) > 0) {
+				$fullReasoning .= array_pop($reasoning);
 			}
 			if (count($completion) > 0) {
 				$result .= array_pop($completion);
@@ -154,10 +166,12 @@ class ProofreadProvider implements ISynchronousProvider {
 		}
 		if (count($chunks) > 1) {
 			$systemPrompt = 'Repeat the proofread feedback list. Ensure that no information is lost, but also not duplicated. ';
+			$reasoning = [];
 			try {
 				if ($this->service->isUsingOpenAi() || $this->service->getChatEndpointEnabled()) {
-					$completion = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $result, $systemPrompt, null, 1, $maxTokens);
-					$completion = $completion['messages'];
+					$returnValue = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $result, $systemPrompt, null, 1, $maxTokens);
+					$completion = $returnValue['messages'];
+					$reasoning = $returnValue['reasoning_messages'] ?? [];
 				} else {
 					$prompt = $systemPrompt . ' Here is the text:' . "\n\n" . $result;
 					$completion = $this->openAiAPIService->createCompletion($userId, $this->service, $prompt, 1, $model, $maxTokens);
@@ -167,6 +181,9 @@ class ProofreadProvider implements ISynchronousProvider {
 			} catch (\Throwable $e) {
 				throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
 			}
+			if (count($reasoning) > 0) {
+				$fullReasoning .= array_pop($reasoning);
+			}
 			if (count($completion) > 0) {
 				$result = array_pop($completion);
 			}
@@ -175,7 +192,10 @@ class ProofreadProvider implements ISynchronousProvider {
 		$reportProgress($progress);
 		$endTime = time();
 		$this->openAiAPIService->updateExpTextProcessingTime($endTime - $startTime, $this->service);
-		return ['output' => $result];
+		return [
+			'output' => $result,
+			'reasoning' => $fullReasoning,
+		];
 	}
 
 	private function getSystemPrompt(string $strictness): string {

@@ -83,7 +83,13 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOptionalOutputShapeEnumValues(): array {
@@ -139,6 +145,7 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 		$userPrompt = 'Extract all text from this file.';
 
 		$fileIndex = 0;
+		$fullReasoning = '';
 		foreach ($files as $file) {
 			$streamedOutputs[] = '';
 			try {
@@ -148,7 +155,11 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 					);
 					$time = microtime(true);
 					foreach ($chunks as $chunk) {
-						if (!in_array($chunk['kind'] ?? null, ['content'], true)) {
+						if (!in_array($chunk['kind'] ?? null, ['content', 'reasoning_content'], true)) {
+							continue;
+						}
+						if ($chunk['kind'] === 'reasoning_content') {
+							$fullReasoning .= $chunk['text'];
 							continue;
 						}
 						$streamedOutputs[$fileIndex] .= $chunk['text'];
@@ -178,6 +189,10 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 						$userId, $this->service, $this->model, $userPrompt, $systemPrompt, null, 1, $maxTokens, null, null, null, [$file],
 					);
 					$messages = $completion['messages'];
+					$fileReasoning = $completion['reasoning_messages'] ?? [];
+					if (count($fileReasoning) > 0) {
+						$fullReasoning .= array_pop($fileReasoning);
+					}
 				}
 				$reportProgress(((float)$fileIndex + 1.0) / $fileCount);
 
@@ -198,6 +213,9 @@ class ImageToTextOcrProvider implements IProvider, ISynchronousOptionsAwareProvi
 			$fileIndex++;
 		}
 
-		return ['output' => $outputs];
+		return [
+			'output' => $outputs,
+			'reasoning' => $fullReasoning,
+		];
 	}
 }

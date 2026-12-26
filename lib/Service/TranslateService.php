@@ -68,7 +68,9 @@ class TranslateService {
 	public function translate(
 		ServiceConfig $service, string $inputText, string $sourceLanguageCode, string $targetLanguageCode, string $model, ?int $maxTokens,
 		?string $userId, ?callable $reportProgress = null, bool $preferStreaming = false, ?callable $reportOutput = null,
+		?string &$reasoning = null,
 	): string {
+		$reasoning = '';
 		$chunks = $this->chunkService->chunkSplitPrompt($service, $inputText, true, $maxTokens);
 		$translation = '';
 		$increase = 1.0 / (float)count($chunks);
@@ -115,6 +117,10 @@ class TranslateService {
 					$userId, $service, $model, $prompt, $systemPrompt, null, 1, $maxTokens, TranslateService::JSON_RESPONSE_FORMAT
 				);
 				$completions = $completionsObj['messages'];
+				$chunkReasoning = $completionsObj['reasoning_messages'] ?? [];
+				if (count($chunkReasoning) > 0) {
+					$reasoning .= array_pop($chunkReasoning);
+				}
 			} else {
 				$completions = $this->openAiAPIService->createCompletion(
 					$userId, $service, $prompt . PHP_EOL . $systemPrompt . PHP_EOL . PHP_EOL, 1, $model, $maxTokens

@@ -433,6 +433,10 @@ class VeniceAPIService {
 		if ($extraParams !== null) {
 			$params = array_merge($extraParams, $params);
 		}
+		$reasoningEffort = $this->resolveReasoningEffort($service, $modelParam);
+		if ($reasoningEffort !== null) {
+			$params['reasoning_effort'] = $reasoningEffort;
+		}
 		// 1 is the API default, and some models reject an explicit n
 		if ($n === 1) {
 			unset($params['n']);
@@ -837,8 +841,8 @@ class VeniceAPIService {
 			$existing = is_array($params['venice_parameters'] ?? null) ? $params['venice_parameters'] : [];
 			$params['venice_parameters'] = array_merge($existing, $veniceParameters);
 		}
-		$reasoningEffort = $service->getReasoningEffort();
-		if ($reasoningEffort !== '') {
+		$reasoningEffort = $this->resolveReasoningEffort($service, $modelRequestParam);
+		if ($reasoningEffort !== null) {
 			$params['reasoning_effort'] = $reasoningEffort;
 		}
 
@@ -2014,6 +2018,49 @@ class VeniceAPIService {
 			$cache->set($cacheKey, $models, 3600);
 		} 
 		return $models;
+	}
+
+	/**
+	 * The reasoning effort to send for one model.
+	 *
+	 * The admin configures one effort for the whole service, but each model
+	 * advertises its own accepted values (for example kimi-k3 allows
+	 * none/low/high/max while gemini-4-carbon allows none/low/high/max too).
+	 * The configured value is only sent when the model supports reasoning
+	 * effort control and lists that value; otherwise the request is left
+	 * without a reasoning_effort so the model keeps its own default.
+	 *
+	 * Unknown models fall back to sending the configured value.
+	 */
+	private function resolveReasoningEffort(ServiceConfig $service, ?string $model): ?string
+	{
+		$configured = $service->getReasoningEffort();
+		if ($configured === '' || $model === null) {
+			return $configured === '' ? null : $configured;
+		}
+		$capabilities = $this->getModelCapabilities(null, $service, ServiceConfig::MODALITY_TEXT, $model);
+		if ($capabilities === []) {
+			// the catalog is unknown (network issue, custom model): send as configured
+			return $configured;
+		}
+		if (empty($capabilities['supportsReasoningEffort'])) {
+			return null;
+		}
+		$options = $capabilities['reasoningEffortOptions'] ?? null;
+		if (!is_array($options) || $options === []) {
+			// the model accepts reasoning effort but does not list the values:
+			// trust the configured value
+			return $configured;
+		}
+		if (in_array($configured, $options, true)) {
+			return $configured;
+		}
+		$this->logger->debug(
+			'Reasoning effort ' . $configured . ' is not supported by ' . $model
+			. ', supported values: ' . implode(', ', $options),
+			['app' => Application::APP_ID],
+		);
+		return null;
 	}
 
 	/**

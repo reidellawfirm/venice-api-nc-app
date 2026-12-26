@@ -128,7 +128,13 @@ class ReformatParagraphsProvider implements ISynchronousProvider {
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOptionalOutputShapeEnumValues(): array {
@@ -151,6 +157,7 @@ class ReformatParagraphsProvider implements ISynchronousProvider {
 		$model = $this->model;
 		$chunks = $this->chunkService->chunkSplitPrompt($this->service, $prompt, false);
 		$result = '';
+		$fullReasoning = '';
 		$increase = 1.0 / (float)count($chunks);
 		$progress = 0.0;
 
@@ -168,10 +175,12 @@ The market for electric vehicles
 In contrast, traditional motorcycle
 Aside from transportation, the price
 TEXT;
+			$reasoning = [];
 			try {
 				if ($this->service->isUsingOpenAi() || $this->service->getChatEndpointEnabled()) {
-					$completion = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $chunk, $systemPrompt, null, 1, $maxTokens);
-					$completion = $completion['messages'];
+					$returnValue = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $chunk, $systemPrompt, null, 1, $maxTokens);
+					$completion = $returnValue['messages'];
+					$reasoning = $returnValue['reasoning_messages'] ?? [];
 				} else {
 					$instruction = $systemPrompt . ' Here is the text:' . "\n\n" . $chunk;
 					$completion = $this->openAiAPIService->createCompletion($userId, $this->service, $instruction, 1, $model, $maxTokens);
@@ -180,6 +189,9 @@ TEXT;
 				throw $e;
 			} catch (\Throwable $e) {
 				throw new ProcessingException('Venice AI request failed: ' . $e->getMessage());
+			}
+			if (count($reasoning) > 0) {
+				$fullReasoning .= array_pop($reasoning);
 			}
 			if (count($completion) > 0) {
 				// The llm only needs to generate the first 8 to 12 words of each paragraph, and we get the rest of the output from the original input.
@@ -199,6 +211,9 @@ TEXT;
 
 		$endTime = time();
 		$this->openAiAPIService->updateExpTextProcessingTime($endTime - $startTime, $this->service);
-		return ['output' => $result];
+		return [
+			'output' => $result,
+			'reasoning' => $fullReasoning,
+		];
 	}
 }

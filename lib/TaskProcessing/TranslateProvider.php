@@ -90,7 +90,13 @@ class TranslateProvider implements IProvider, ISynchronousOptionsAwareProvider {
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOutputShapeEnumValues(): array {
@@ -136,11 +142,13 @@ class TranslateProvider implements IProvider, ISynchronousOptionsAwareProvider {
 					throw new ProcessingException('Venice AI task cancelled');
 				}
 			};
+			$reasoning = '';
 			$translation = $this->translateService->translate(
 				$this->service,
 				$inputText, $input['origin_language'] ?? '', $input['target_language'] ?? '',
 				$model, $maxTokens, $userId, $reportProgress,
 				$preferStreaming, $reportTranslationOutput,
+				$reasoning,
 			);
 
 			$endTime = time();
@@ -149,7 +157,10 @@ class TranslateProvider implements IProvider, ISynchronousOptionsAwareProvider {
 			if (empty(trim($translation))) {
 				throw new ProcessingException("Empty translation result from {$fromLanguage} to {$toLanguage}");
 			}
-			return ['output' => trim($translation)];
+			return [
+				'output' => trim($translation),
+				'reasoning' => $reasoning,
+			];
 		} catch (UserFacingProcessingException $e) {
 			throw $e;
 		} catch (\Throwable $e) {

@@ -109,7 +109,13 @@ class SummaryProvider implements ISynchronousProvider {
 	}
 
 	public function getOptionalOutputShape(): array {
-		return [];
+		return [
+			'reasoning' => new ShapeDescriptor(
+				$this->l->t('Reasoning content'),
+				$this->l->t('The model reasoning behind the output'),
+				EShapeType::Text,
+			),
+		];
 	}
 
 	public function getOptionalOutputShapeEnumValues(): array {
@@ -134,6 +140,7 @@ class SummaryProvider implements ISynchronousProvider {
 		$prompts = $this->chunkService->chunkSplitPrompt($this->service, $prompt);
 		$newNumChunks = count($prompts);
 		$progress = 0.0;
+		$fullReasoning = '';
 		do {
 			// Ensure that progress never finishes no matter how many times this loop runs
 			$increase = (1.0 - $progress) / 2.0 / (float)$newNumChunks;
@@ -176,6 +183,10 @@ class SummaryProvider implements ISynchronousProvider {
 					foreach ($prompts as $p) {
 						$completion = $this->openAiAPIService->createChatCompletion($userId, $this->service, $model, $p, $summarySystemPrompt, null, 1, $maxTokens);
 						$completions[] = $completion['messages'];
+						$chunkReasoning = $completion['reasoning_messages'] ?? [];
+						if (count($chunkReasoning) > 0) {
+							$fullReasoning .= array_pop($chunkReasoning);
+						}
 						$progress += $increase;
 						$running = $reportProgress($progress);
 						if (!$running) {
@@ -220,7 +231,10 @@ class SummaryProvider implements ISynchronousProvider {
 
 		$endTime = time();
 		$this->openAiAPIService->updateExpTextProcessingTime($endTime - $startTime, $this->service);
-		return ['output' => $summary];
+		return [
+			'output' => $summary,
+			'reasoning' => $fullReasoning,
+		];
 	}
 
 }
