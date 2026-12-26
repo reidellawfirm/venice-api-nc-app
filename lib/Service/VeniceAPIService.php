@@ -980,7 +980,10 @@ class VeniceAPIService {
 			'contents' => $audio,
 			'filename' => 'file.' . $extension,
 		];
-		$params['response_format'] = $responseFormat;
+		// Venice only accepts "json" or "text" here; verbose_json and the subtitle
+		// formats are rejected with HTTP 400. Subtitles are built from the text.
+		$isSubtitleFormat = in_array($responseFormat, Application::SUPPORTED_SUBTITLE_FORMATS, true);
+		$params['response_format'] = $isSubtitleFormat ? 'json' : ($responseFormat === 'text' ? 'text' : 'json');
 		// Gets the user's preferred language if it's not the default one
 		if ($language === 'default') {
 			$language = $this->openAiSettingsService->getUserSTTLanguage($userId);
@@ -996,32 +999,35 @@ class VeniceAPIService {
 
 		$response = $this->request($userId, $service, $endpoint, $params, 'POST', $contentType);
 
-		if (in_array($responseFormat, Application::SUPPORTED_SUBTITLE_FORMATS)) {
-			if (!isset($response['body'])) {
-				$this->logger->warning('Audio subtitling error: ' . json_encode($response));
-				throw new Exception($this->l10n->t('Unknown audio subtitling error'), Http::STATUS_INTERNAL_SERVER_ERROR);
-			}
-
-			// Extract audio duration from response and store it as quota usage:
-			$matches = [];
-			$isMatch = preg_match_all('/(\d\d):(\d\d):(\d\d)[\.,](\d\d\d)/', $response['body'], $matches, PREG_SET_ORDER);
-
-			if ($isMatch !== false && $isMatch > 0) {
-				$lastTimestamp = end($matches);
-				$hours = intval($lastTimestamp[1]);
-				$minutes = intval($lastTimestamp[2]);
-				$seconds = intval($lastTimestamp[3]);
-				$millisecondAdjustment = intval(round(floatval($lastTimestamp[4]) / 1000.0));
-				$audioDuration = ($hours * 3600) + ($minutes * 60) + $seconds + $millisecondAdjustment;
-
-				try {
-					$this->createQuotaUsage($userId ?? '', Application::QUOTA_TYPE_TRANSCRIPTION, $audioDuration, $service);
-				} catch (DBException $e) {
-					$this->logger->warning('Could not create quota usage for user: ' . $userId . ' and quota type: ' . Application::QUOTA_TYPE_TRANSCRIPTION . '. Error: ' . $e->getMessage(), ['app' => Application::APP_ID]);
+		if ($isSubtitleFormat) {
+			// Venice returns plain text only (no cues), so the subtitle file is built
+			// from the transcribed text; a provider that answers with ready-made timed
+			// cues is handled further down through the response body.
+			$subtitleText = isset($response['text']) && is_string($response['text'])
+				? $response['text']
+				: null;
+			if ($subtitleText === null) {
+				if (!isset($response['body'])) {
+					$this->logger->warning('Audio subtitling error: ' . json_encode($response));
+					throw new Exception($this->l10n->t('Unknown audio subtitling error'), Http::STATUS_INTERNAL_SERVER_ERROR);
 				}
+				// Extract audio duration from ready-made cues and store quota usage
+				$matches = [];
+				$isMatch = preg_match_all('/(\d\d):(\d\d):(\d\d)[\.,](\d\d\d)/', $response['body'], $matches, PREG_SET_ORDER);
+				if ($isMatch !== false && $isMatch > 0) {
+					$lastTimestamp = end($matches);
+					$audioDuration = intval($lastTimestamp[1]) * 3600
+						+ intval($lastTimestamp[2]) * 60
+						+ intval($lastTimestamp[3])
+						+ intval(round(floatval($lastTimestamp[4]) / 1000.0));
+					$this->recordTranscriptionQuota($userId, $service, $audioDuration);
+				}
+				return $response['body'];
 			}
 
-			return $response['body'];
+			[$subtitleBody, $estimatedDuration] = $this->buildSubtitlesFromText($subtitleText, $responseFormat);
+			$this->recordTranscriptionQuota($userId, $service, $estimatedDuration);
+			return $subtitleBody;
 		}
 
 		if (!isset($response['text'])) {
@@ -1029,28 +1035,142 @@ class VeniceAPIService {
 			throw new Exception($this->l10n->t('Unknown audio transcription error'), Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		// Extract audio duration from response and store it as quota usage:
-		if (isset($response['segments'])) {
-			$audioDuration = intval(round(floatval(array_pop($response['segments'])['end'])));
-
-			if ($audioDuration < 0) {
-				$this->logger->warning('Audio duration is less than 0: ' . $audioDuration);
-				$audioDuration = 0;
-			}
-
-			// Audio durations higher than this can cause errors in the database: https://github.com/nextcloud/venice_api_nc_app/issues/394
-			if ($audioDuration > 2147483647) {
-				$this->logger->warning('Audio duration is greater than 2147483647 seconds: ' . $audioDuration);
-				$audioDuration = 2147483647;
-			}
-
-			try {
-				$this->createQuotaUsage($userId ?? '', Application::QUOTA_TYPE_TRANSCRIPTION, $audioDuration, $service);
-			} catch (DBException $e) {
-				$this->logger->warning('Could not create quota usage for user: ' . $userId . ' and quota type: ' . Application::QUOTA_TYPE_TRANSCRIPTION . '. Error: ' . $e->getMessage(), ['app' => Application::APP_ID]);
+		// Venice does not report segments or durations, so fall back to an estimate
+		// from the transcript length when no timing data is present.
+		$audioDuration = null;
+		if (isset($response['segments']) && is_array($response['segments']) && count($response['segments']) > 0) {
+			$lastSegment = array_pop($response['segments']);
+			if (is_array($lastSegment) && isset($lastSegment['end'])) {
+				$audioDuration = intval(round(floatval($lastSegment['end'])));
 			}
 		}
+		if ($audioDuration === null && is_string($response['text']) && $response['text'] !== '') {
+			$audioDuration = $this->estimateSpeechDuration($response['text']);
+		}
+		if ($audioDuration !== null) {
+			$this->recordTranscriptionQuota($userId, $service, $audioDuration);
+		}
 		return $response['text'];
+	}
+
+	/**
+	 * Rough speaking duration of a transcript, in seconds.
+	 *
+	 * Venice's transcription response carries no timing information, so this is
+	 * used for quota accounting and to place subtitle cues.
+	 */
+	private function estimateSpeechDuration(string $text): int
+	{
+		$length = mb_strlen(trim($text));
+		if ($length === 0) {
+			return 0;
+		}
+		// About 15 characters per second for normal speech
+		return max(1, (int)round($length / 15.0));
+	}
+
+	/**
+	 * Record transcription quota usage for a duration, clamped to a sane range.
+	 */
+	private function recordTranscriptionQuota(?string $userId, ServiceConfig $service, int $audioDuration): void
+	{
+		if ($audioDuration < 0) {
+			$this->logger->warning('Audio duration is less than 0: ' . $audioDuration);
+			$audioDuration = 0;
+		}
+		// Audio durations higher than this can cause errors in the database: https://github.com/nextcloud/venice_api_nc_app/issues/394
+		if ($audioDuration > 2147483647) {
+			$this->logger->warning('Audio duration is greater than 2147483647 seconds: ' . $audioDuration);
+			$audioDuration = 2147483647;
+		}
+		try {
+			$this->createQuotaUsage($userId ?? '', Application::QUOTA_TYPE_TRANSCRIPTION, $audioDuration, $service);
+		} catch (DBException $e) {
+			$this->logger->warning('Could not create quota usage for user: ' . $userId . ' and quota type: ' . Application::QUOTA_TYPE_TRANSCRIPTION . '. Error: ' . $e->getMessage(), ['app' => Application::APP_ID]);
+		}
+	}
+
+	/**
+	 * Build an SRT or WebVTT subtitle file from a plain transcript.
+	 *
+	 * Venice returns only the text, so cues are derived by wrapping the text into
+	 * short lines and spreading them over the estimated speaking duration.
+	 *
+	 * @return array{0: string, 1: int} the subtitle body and the estimated duration in seconds
+	 */
+	private function buildSubtitlesFromText(string $text, string $format): array
+	{
+		$text = trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
+		if ($text === '') {
+			return [$format === 'vtt' ? "WEBVTT\n\n" : '', 0];
+		}
+
+		$maxCueChars = 80;
+		$words = preg_split('/\s+/u', $text) ?: [];
+		$lines = [];
+		$current = '';
+		foreach ($words as $word) {
+			if ($word === '') {
+				continue;
+			}
+			if ($current === '') {
+				$current = $word;
+				continue;
+			}
+			if (mb_strlen($current) + 1 + mb_strlen($word) > $maxCueChars) {
+				$lines[] = $current;
+				$current = $word;
+			} else {
+				$current .= ' ' . $word;
+			}
+		}
+		if ($current !== '') {
+			$lines[] = $current;
+		}
+
+		$totalChars = 0;
+		foreach ($lines as $line) {
+			$totalChars += mb_strlen($line);
+		}
+		$totalChars = max(1, $totalChars);
+		$totalDuration = $this->estimateSpeechDuration($text);
+
+		$blocks = [];
+		$cursor = 0.0;
+		foreach ($lines as $index => $line) {
+			$lineDuration = $totalDuration * (mb_strlen($line) / $totalChars);
+			$start = $cursor;
+			$end = $cursor + $lineDuration;
+			$cursor = $end;
+			$blocks[] = sprintf(
+				"%s --> %s\n%s",
+				self::formatSubtitleTimestamp($start, $format),
+				self::formatSubtitleTimestamp($end, $format),
+				$line,
+			);
+		}
+
+		if ($format === 'vtt') {
+			return ["WEBVTT\n\n" . implode("\n\n", $blocks) . "\n", $totalDuration];
+		}
+		$numbered = [];
+		foreach ($blocks as $index => $block) {
+			$numbered[] = ($index + 1) . "\n" . $block;
+		}
+		return [implode("\n\n", $numbered) . "\n", $totalDuration];
+	}
+
+	private static function formatSubtitleTimestamp(float $seconds, string $format): string
+	{
+		$milliseconds = (int)round($seconds * 1000.0);
+		return sprintf(
+			'%02d:%02d:%02d%s%03d',
+			intdiv($milliseconds, 3_600_000),
+			intdiv($milliseconds, 60_000) % 60,
+			intdiv($milliseconds, 1000) % 60,
+			$format === 'srt' ? ',' : '.',
+			$milliseconds % 1000,
+		);
 	}
 
 	/**
