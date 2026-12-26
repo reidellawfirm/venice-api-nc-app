@@ -1194,6 +1194,9 @@ class VeniceAPIService {
 			throw new Exception($this->l10n->t('Image generation quota exceeded'), Http::STATUS_TOO_MANY_REQUESTS);
 		}
 
+		// Venice accepts at most one image per request ("Number must be less than
+		// or equal to 1"), so n is pinned to 1.
+		$n = 1;
 		$params = [
 			'prompt' => $prompt,
 			'size' => $size,
