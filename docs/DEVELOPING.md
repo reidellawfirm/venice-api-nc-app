@@ -86,8 +86,37 @@ Current standalone result: 189 tests, 493 assertions, 0 failures, 59 skipped (th
 
 ## Packaging
 
-Use `/a0/usr/workdir/nc_apps/package-apps.sh` (add `venice_api_nc_app` to its apps
-list) or build a tarball whose root folder is `venice_api_nc_app/`.
+Use `/a0/usr/workdir/nc_apps/package-apps.sh` or build a tarball whose root folder is
+`venice_api_nc_app/`.
+
+**The archive MUST contain the php-scoped `vendor/` directory.** `AppInfo\\Application::boot()`
+hard-requires `vendor/james-heinrich/getid3/getid3/getid3.php`, and the publish/PDF/RTF
+libraries are autoloaded from `vendor/` under the `OCA\\VeniceApi\\Vendor\\` prefix. Exclude
+only `node_modules`, `tests`, `.git`, `screenshots`, `vendor-bin` and `*.map` — never `vendor`.
+
+Rebuilding the scoped vendor from scratch (what the `composer.json` post-install script does):
+
+```bash
+composer install --no-dev --no-scripts
+# php-scoper is a dev tool, installed under vendor-bin/php-scoper, so run it from there:
+vendor-bin/php-scoper/vendor/humbug/php-scoper/bin/php-scoper add-prefix \\
+  --prefix='OCA\\VeniceApi\\Vendor' --output-dir='.' --working-dir='./vendor/' -f \\
+  --config="$PWD/scoper.inc.php"
+composer dump-autoload --no-dev --no-scripts
+```
+
+Note the `--config` path must be passed explicitly when the working dir is `./vendor/`.
+After building, always verify the archive boots:
+
+```bash
+tar -tzf dist/venice_api_nc_app-<version>.tar.gz | grep -c 'venice_api_nc_app/vendor/'
+tar -xzOf dist/venice_api_nc_app-<version>.tar.gz \\
+  venice_api_nc_app/vendor/james-heinrich/getid3/getid3/getid3.php | head -1   # namespace OCA\\VeniceApi\\Vendor;
+```
+
+The 1.0.0 and 1.0.1 archives shipped without `vendor/` and failed to boot on every
+request (`Failed opening required .../vendor/james-heinrich/getid3/getid3/getid3.php`);
+1.0.2 fixed it by shipping the scoped vendor.
 
 ## Release
 
