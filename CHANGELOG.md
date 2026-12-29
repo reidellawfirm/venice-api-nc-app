@@ -10,6 +10,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.2] - 2026-12-29
+
+### Fixed
+
+- Ship the php-scoped `vendor/` directory (getID3, PEL, RTF-to-HTML, PDF parser) inside
+  the release archive. `Application::boot()` loads getID3 and the document extractors are
+  autoloaded from `vendor/`; without it the app failed to boot with
+  "Failed opening required .../vendor/james-heinrich/getid3/getid3/getid3.php".
+
 ## [1.0.1] - 2026-12-29
 
 ### Added
