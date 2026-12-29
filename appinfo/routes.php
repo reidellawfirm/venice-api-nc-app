@@ -20,8 +20,8 @@ return [
 		['name' => 'service#userCredentials', 'url' => '/services/user-credentials', 'verb' => 'GET'],
 		['name' => 'service#setUserCredentials', 'url' => '/services/{id}/user-credentials', 'verb' => 'PUT'],
 
-		['name' => 'openAiAPI#getUserQuotaInfo', 'url' => '/quota-info', 'verb' => 'GET'],
-		['name' => 'openAiAPI#getAdminQuotaInfo', 'url' => '/admin-quota-info', 'verb' => 'GET'],
+		['name' => 'veniceAPI#getUserQuotaInfo', 'url' => '/quota-info', 'verb' => 'GET'],
+		['name' => 'veniceAPI#getAdminQuotaInfo', 'url' => '/admin-quota-info', 'verb' => 'GET'],
 
 		['name' => 'quotaRule#addRule', 'url' => '/quota/rule', 'verb' => 'POST'],
 		['name' => 'quotaRule#updateRule', 'url' => '/quota/rule', 'verb' => 'PUT'],

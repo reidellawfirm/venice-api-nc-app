@@ -10,6 +10,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.3] - 2026-12-29
+
+### Fixed
+
+- The settings header uses the Venice mark instead of the OpenAI logo
+- Admin quota information loads again: the `/quota-info` and `/admin-quota-info` routes now
+  point at `VeniceAPIController` (they still named the removed `OpenAiAPIController`, so
+  both endpoints failed and the admin settings showed "Failed to load quota info")
+- The app icon is a transparent, single-colour Venice mark instead of a black square: the
+  old `img/app.svg` relied on a `<linearGradient>` in `<defs>`, which Nextcloud's SVG
+  sanitizer strips, leaving a solid full-bleed rectangle
+
 ## [1.0.2] - 2026-12-29
 
 ### Fixed

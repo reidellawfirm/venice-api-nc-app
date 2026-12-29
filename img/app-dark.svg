@@ -1,10 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Venice AI">
-  <defs>
-    <linearGradient id="v" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1b6b8f"/>
-      <stop offset="1" stop-color="#0b3d57"/>
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="7" fill="url(#v)"/>
-  <path d="M7 9.5h4.2l4.8 10.2 4.8-10.2H25l-7.2 14.5h-3.6z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Venice AI">
+  <title>Venice AI</title>
+  <!-- Venice AI mark: an open book above two crossed keys. Drawn with
+       currentColor and no gradients or external references so the Nextcloud
+       SVG sanitizer keeps it intact (the previous full-bleed gradient rect
+       collapsed to a solid black square). -->
+  <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- open book: two pages meeting at a center spine -->
+    <path d="M16 5.1 11.2 6.6v4.7L16 9.9z"/>
+    <path d="M16 5.1l4.8 1.5v4.7L16 9.9z"/>
+    <!-- crossed keys -->
+    <path d="M7.6 9.2l16.9 16.4"/>
+    <path d="M24.4 9.2 7.5 25.6"/>
+    <circle cx="8.6" cy="25.4" r="3.9"/>
+    <circle cx="23.4" cy="25.4" r="3.9"/>
+  </g>
 </svg>
