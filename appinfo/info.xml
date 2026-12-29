@@ -53,7 +53,7 @@ This app is based on the Nextcloud [OpenAI and LocalAI integration](https://gith
 app by Nextcloud GmbH and Nextcloud contributors, used under the AGPL-3.0-or-later licence.
 The adaptations for the Venice AI API are made by Reidel Law Firm, PC.
 ]]>	</description>
-	<version>1.0.0</version>
+	<version>1.0.1</version>
 	<licence>agpl</licence>
 	<author>Nextcloud GmbH and Nextcloud contributors; Reidel Law Firm, PC</author>
 	<namespace>VeniceApi</namespace>
@@ -64,6 +64,8 @@ The adaptations for the Venice AI API are made by Reidel Law Firm, PC.
 	<category>ai</category>
 	<website>https://github.com/reidellawfirm/venice-api-nc-app</website>
 	<bugs>https://github.com/reidellawfirm/venice-api-nc-app/issues</bugs>
+	<screenshot small-thumbnail="https://raw.githubusercontent.com/reidellawfirm/venice-api-nc-app/v1.0.1/screenshots/01-admin-venice-service-small.png">https://raw.githubusercontent.com/reidellawfirm/venice-api-nc-app/v1.0.1/screenshots/01-admin-venice-service.png</screenshot>
+	<screenshot small-thumbnail="https://raw.githubusercontent.com/reidellawfirm/venice-api-nc-app/v1.0.1/screenshots/02-admin-models-and-options-small.png">https://raw.githubusercontent.com/reidellawfirm/venice-api-nc-app/v1.0.1/screenshots/02-admin-models-and-options.png</screenshot>
 	<dependencies>
 		<nextcloud min-version="35" max-version="36"/>
 	</dependencies>
