@@ -10,6 +10,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.4] - 2026-12-30
+
+### Fixed
+
+- TaskProcessing text tasks no longer fail with "No result in Venice AI response." on
+  reasoning models. With `kimi-k3-1-pro` (default reasoning effort `max`) the whole small
+  output budget (1024 tokens) could be spent on reasoning, returning `finish_reason: length`
+  with an empty `content`. The app now detects a reasoning-only response and retries once
+  with `venice_parameters.disable_thinking` set (and any explicit `reasoning_effort`
+  dropped); the same fallback applies to streamed chat responses.
+
 ## [1.0.3] - 2026-12-29
 
 ### Fixed

@@ -442,7 +442,7 @@ class VeniceAPIService {
 			unset($params['n']);
 		}
 
-		$response = $this->request($userId, $service, 'chat/completions', $params, 'POST');
+		$response = $this->requestChatWithThinkingFallback($userId, $service, $params);
 
 		if (!isset($response['choices'])) {
 			$this->logger->warning('Text generation error: ' . json_encode($response));
@@ -523,6 +523,26 @@ class VeniceAPIService {
 		);
 
 		$streamResult = yield from $this->streamingService->parseStreamChatResponse($response);
+
+		// A reasoning model can spend the whole output budget on reasoning and
+		// stream no content at all. Retry once with thinking disabled so the
+		// caller gets an answer instead of an empty one.
+		if ($this->isReasoningOnlyResponse($streamResult)) {
+			$fallbackParams = $this->buildThinkingDisabledParams($params);
+			if ($fallbackParams !== $params) {
+				$this->logger->warning(
+					'Venice model streamed only reasoning and no content; retrying with thinking disabled',
+					['app' => Application::APP_ID],
+				);
+				$fallbackResponse = $this->request(
+					$userId, $service, 'chat/completions', $fallbackParams, 'POST', null, true, 0, false,
+				);
+				if (!isset($streamResult['usage']['total_tokens']) && isset($fallbackResponse['usage']['total_tokens'])) {
+					$streamResult['usage'] = $fallbackResponse['usage'];
+				}
+				$streamResult = $fallbackResponse;
+			}
+		}
 
 		if (isset($streamResult['usage']['total_tokens'])) {
 			$usage = $streamResult['usage']['total_tokens'];
@@ -622,7 +642,7 @@ class VeniceAPIService {
 			$includeFileIds,
 		);
 
-		return $this->request($userId, $service, 'chat/completions', $params, 'POST');
+		return $this->requestChatWithThinkingFallback($userId, $service, $params, $stream);
 	}
 
 	/**
@@ -2064,6 +2084,91 @@ class VeniceAPIService {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a chat completion produced reasoning but no usable content.
+	 *
+	 * Reasoning models such as kimi-k3-1-pro default to a high reasoning effort,
+	 * and the reasoning tokens count toward the completion budget. When the
+	 * output budget is small the whole budget can go to reasoning, leaving
+	 * `content` empty or null with `finish_reason: length`. Without this check
+	 * the caller sees an empty message list and fails with
+	 * "No result in Venice AI response.".
+	 *
+	 * @param array<string, mixed> $response
+	 */
+	private function isReasoningOnlyResponse(array $response): bool {
+		if (!isset($response['choices']) || !is_array($response['choices']) || $response['choices'] === []) {
+			return false;
+		}
+		$sawReasoning = false;
+		foreach ($response['choices'] as $choice) {
+			if (!is_array($choice)) {
+				continue;
+			}
+			$message = $choice['message'] ?? [];
+			$content = $message['content'] ?? null;
+			if (is_string($content) && trim($content) !== '') {
+				return false;
+			}
+			if (is_array($content) && $content !== []) {
+				return false;
+			}
+			if (isset($message['tool_calls']) && is_array($message['tool_calls']) && $message['tool_calls'] !== []) {
+				return false;
+			}
+			if (isset($message['images']) && is_array($message['images']) && $message['images'] !== []) {
+				return false;
+			}
+			$reasoning = $message['reasoning_content'] ?? null;
+			if (is_string($reasoning) && trim($reasoning) !== '') {
+				$sawReasoning = true;
+			}
+		}
+		return $sawReasoning;
+	}
+
+	/**
+	 * Copy of the request parameters with thinking disabled, used for the retry
+	 * when a model spent its whole output budget on reasoning. An explicit
+	 * reasoning effort is dropped because it would keep thinking on.
+	 *
+	 * @param array<string, mixed> $params
+	 * @return array<string, mixed>
+	 */
+	private function buildThinkingDisabledParams(array $params): array {
+		unset($params['reasoning_effort'], $params['reasoning']);
+		$veniceParameters = is_array($params['venice_parameters'] ?? null) ? $params['venice_parameters'] : [];
+		$veniceParameters['disable_thinking'] = true;
+		$params['venice_parameters'] = $veniceParameters;
+		return $params;
+	}
+
+	/**
+	 * Send a chat completion request and retry once with thinking disabled when
+	 * the model returned only reasoning and no content.
+	 *
+	 * @param array<string, mixed> $params
+	 * @return array<string, mixed>
+	 * @throws Exception
+	 */
+	private function requestChatWithThinkingFallback(
+		?string $userId, ServiceConfig $service, array $params, bool $stream = false,
+	): array {
+		$response = $this->request($userId, $service, 'chat/completions', $params, 'POST', null, true, 0, $stream);
+		if ($stream || !$this->isReasoningOnlyResponse($response)) {
+			return $response;
+		}
+		$fallbackParams = $this->buildThinkingDisabledParams($params);
+		if ($fallbackParams === $params) {
+			return $response;
+		}
+		$this->logger->warning(
+			'Venice model returned only reasoning and no content; retrying with thinking disabled',
+			['app' => Application::APP_ID],
+		);
+		return $this->request($userId, $service, 'chat/completions', $fallbackParams, 'POST', null, true, 0, false);
 	}
 
 	/**

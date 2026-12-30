@@ -53,7 +53,7 @@ This app is based on the Nextcloud [OpenAI and LocalAI integration](https://gith
 app by Nextcloud GmbH and Nextcloud contributors, used under the AGPL-3.0-or-later licence.
 The adaptations for the Venice AI API are made by Reidel Law Firm, PC.
 ]]>	</description>
-	<version>1.0.3</version>
+	<version>1.0.4</version>
 	<licence>agpl</licence>
 	<author>Nextcloud GmbH and Nextcloud contributors; Reidel Law Firm, PC</author>
 	<namespace>VeniceApi</namespace>
